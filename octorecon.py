@@ -551,14 +551,29 @@ def web(
     """
     import uvicorn
     bind_host = "0.0.0.0" if network else host
+    lines = [
+        "[bold cyan]🐙 OctoRecon V2 Web Dashboard[/bold cyan]",
+        "",
+    ]
     if bind_host == "0.0.0.0":
         lan_ip = _get_lan_ip()
-        console.print(f"[bold green]Starting Web Dashboard on network (0.0.0.0:{port}):[/bold green]")
-        console.print(f"  [cyan]Localhost :[/cyan] http://127.0.0.1:{port}")
-        console.print(f"  [cyan]Network   :[/cyan] http://{lan_ip}:{port}")
+        lines.append("[bold green]● Status    :[/bold green] Running (Network / LAN)")
+        lines.append(f"[bold white]● Localhost :[/bold white] [link=http://127.0.0.1:{port}]http://127.0.0.1:{port}[/link]")
+        lines.append(f"[bold white]● Network   :[/bold white] [link=http://{lan_ip}:{port}]http://{lan_ip}:{port}[/link]")
     else:
-        console.print(f"[bold green]Starting Web Dashboard on http://{bind_host}:{port}[/bold green]")
-    uvicorn.run("web.server:app", host=bind_host, port=port, reload=reload)
+        lines.append("[bold green]● Status    :[/bold green] Running (Localhost)")
+        lines.append(f"[bold white]● URL       :[/bold white] [link=http://{bind_host}:{port}]http://{bind_host}:{port}[/link]")
+    lines.append(f"[dim]● Reload    : {'Enabled' if reload else 'Disabled'}  |  Press Ctrl+C to stop[/dim]")
+
+    console.print(Panel.fit("\n".join(lines), border_style="cyan", padding=(1, 3)))
+    uvicorn.run(
+        "web.server:app",
+        host=bind_host,
+        port=port,
+        reload=reload,
+        log_level="warning",
+        access_log=False,
+    )
 
 
 @app.command("help", rich_help_panel="Reports, History & Web")
