@@ -37,7 +37,7 @@ class ModuleResult(BaseModel):
                 values["module_name"] = values["name"]
             if "summary" in values and not values.get("description"):
                 values["description"] = values["summary"]
-            
+
             raw_data = values.get("data")
             if isinstance(raw_data, dict):
                 if "score" in raw_data and "score" not in values:
@@ -48,7 +48,10 @@ class ModuleResult(BaseModel):
                 if "rows" in raw_data and isinstance(raw_data["rows"], list):
                     values["data"] = raw_data["rows"]
                 else:
-                    values["data"] = [{"Property": str(k), "Value": str(v)} for k, v in raw_data.items()]
+                    values["data"] = [{
+                        "Property": str(k),
+                        "Value": str(v)
+                    } for k, v in raw_data.items()]
             elif raw_data is None:
                 values["data"] = []
         return values
@@ -70,19 +73,22 @@ class FinalReport(BaseModel):
         """Legacy V1 method for modules that call scanner.report.add_module directly."""
         raw_data = data.get("rows", [])
         if not raw_data and "data" in data and isinstance(data["data"], dict):
-            raw_data = [{"Property": k, "Value": str(v)} for k, v in data["data"].items()]
-        elif not raw_data and "items" in data and isinstance(data["items"], list):
+            raw_data = [{
+                "Property": k,
+                "Value": str(v)
+            } for k, v in data["data"].items()]
+        elif not raw_data and "items" in data and isinstance(
+                data["items"], list):
             raw_data = [{"Item": str(item)} for item in data["items"]]
         elif not raw_data and "content" in data:
             raw_data = [{"Content": data.get("content")}]
 
-        self.modules[name] = ModuleResult(
-            module_name=name,
-            score=data.get("score", 0),
-            max_score=data.get("max_score", 20),
-            description=data.get("description", ""),
-            data=raw_data
-        )
+        self.modules[name] = ModuleResult(module_name=name,
+                                          score=data.get("score", 0),
+                                          max_score=data.get("max_score", 20),
+                                          description=data.get(
+                                              "description", ""),
+                                          data=raw_data)
 
     def calculate_grade(self):
         """
@@ -112,7 +118,9 @@ class FinalReport(BaseModel):
             "securitytxt",
         }
 
-        audit_modules_run = [m for name, m in self.modules.items() if name in AUDIT_MODULES]
+        audit_modules_run = [
+            m for name, m in self.modules.items() if name in AUDIT_MODULES
+        ]
         self.audit_coverage = f"{len(audit_modules_run)}/{len(AUDIT_MODULES)}"
 
         if not audit_modules_run:
@@ -185,18 +193,14 @@ class FinalReport(BaseModel):
             bonus += 5  # Verified active WAF protection
 
         dns_mod = self.modules.get("DNS")
-        if dns_mod and (
-            any(
-                "dnssec" in f.title.lower()
-                and any(tok in f.title.lower() for tok in ("signed", "validated", "enabled"))
-                for f in dns_mod.findings
-            )
-            or any(
-                "DNSSEC Validated" in str(row)
-                or ("DNSSEC Status" in str(row) and "Signed & Enabled" in str(row))
-                for row in dns_mod.data
-            )
-        ):
+        if dns_mod and (any("dnssec" in f.title.lower() and any(
+                tok in f.title.lower()
+                for tok in ("signed", "validated", "enabled"))
+                            for f in dns_mod.findings)
+                        or any("DNSSEC Validated" in str(row) or
+                               ("DNSSEC Status" in str(row)
+                                and "Signed & Enabled" in str(row))
+                               for row in dns_mod.data)):
             bonus += 3  # Cryptographic DNSSEC assurance
 
         base_score = min(100, max(0, base_score + bonus))
@@ -221,24 +225,38 @@ class FinalReport(BaseModel):
         notes = []
         if critical_count > 0:
             self.grade = "F"
-            notes.append(f"Grade capped at F due to {critical_count} CRITICAL finding(s): {', '.join(critical_reasons[:2])}")
+            notes.append(
+                f"Grade capped at F due to {critical_count} CRITICAL finding(s): {', '.join(critical_reasons[:2])}"
+            )
         elif high_count > 0:
             if self.grade in ("A+", "A", "A-", "B+", "B", "B-"):
                 self.grade = "C"
-                notes.append(f"Grade capped at C due to {high_count} HIGH severity finding(s): {', '.join(high_reasons[:2])}")
+                notes.append(
+                    f"Grade capped at C due to {high_count} HIGH severity finding(s): {', '.join(high_reasons[:2])}"
+                )
         elif medium_count > 0:
             if self.grade in ("A+", "A", "A-"):
                 self.grade = "B"
-                notes.append(f"Grade capped at B due to {medium_count} MEDIUM severity finding(s).")
+                notes.append(
+                    f"Grade capped at B due to {medium_count} MEDIUM severity finding(s)."
+                )
 
         if bonus > 0 and critical_count == 0:
             notes.append(f"+{bonus} defense-in-depth posture bonus applied.")
 
-        crashed_audits = [name for name, m in self.modules.items() if name in AUDIT_MODULES and m.crashed]
+        crashed_audits = [
+            name for name, m in self.modules.items()
+            if name in AUDIT_MODULES and m.crashed
+        ]
         if crashed_audits:
-            notes.append(f"Incomplete audit: {', '.join(crashed_audits)} failed to complete.")
+            notes.append(
+                f"Incomplete audit: {', '.join(crashed_audits)} failed to complete."
+            )
 
         if len(audit_modules_run) < 3:
-            notes.append(f"Partial audit coverage ({self.audit_coverage} security modules).")
+            notes.append(
+                f"Partial audit coverage ({self.audit_coverage} security modules)."
+            )
 
-        self.grading_notes = " | ".join(notes) if notes else "All security posture checks passed cleanly."
+        self.grading_notes = " | ".join(
+            notes) if notes else "All security posture checks passed cleanly."

@@ -1,0 +1,27 @@
+{
+  "securitytxt": {
+    "locations": [
+      "/.well-known/security.txt",
+      "/security.txt"
+    ],
+    "required_fields": [
+      "contact",
+      "expires"
+    ],
+    "optional_fields": [
+      "encryption",
+      "acknowledgments",
+      "policy",
+      "hiring",
+      "preferred-languages",
+      "canonical"
+    ]
+  },
+  "sitemap": {
+    "locations": [
+      "/sitemap.xml",
+      "/sitemap_index.xml",
+      "/sitemap-index.xml"
+    ]
+  }
+}

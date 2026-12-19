@@ -14,6 +14,7 @@ from urllib.parse import (
 )
 
 from core.base_module import BaseModule
+from core.data_loader import load_json_data
 from core.models import ModuleResult, Finding, Severity
 
 
@@ -404,6 +405,23 @@ class Module(BaseModule):
     # =====================================================
 
     async def run(self, scanner):
+
+        wb_cfg = await load_json_data("wayback.json")
+        if wb_cfg:
+            if wb_cfg.get("login_keywords"):
+                self.LOGIN_KEYWORDS = tuple(wb_cfg["login_keywords"])
+            if wb_cfg.get("admin_keywords"):
+                self.ADMIN_KEYWORDS = tuple(wb_cfg["admin_keywords"])
+            if wb_cfg.get("api_keywords"):
+                self.API_KEYWORDS = tuple(wb_cfg["api_keywords"])
+            if wb_cfg.get("archive_extensions"):
+                self.ARCHIVE_EXTENSIONS = tuple(wb_cfg["archive_extensions"])
+            if wb_cfg.get("document_extensions"):
+                self.DOCUMENT_EXTENSIONS = tuple(wb_cfg["document_extensions"])
+            if wb_cfg.get("js_extensions"):
+                self.JS_EXTENSIONS = tuple(wb_cfg["js_extensions"])
+            if wb_cfg.get("risk_priority"):
+                self.RISK_PRIORITY = dict(wb_cfg["risk_priority"])
 
         await self.prepare(scanner)
 

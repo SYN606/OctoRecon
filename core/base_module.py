@@ -1,13 +1,13 @@
 from abc import ABC, abstractmethod
-from typing import TYPE_CHECKING, Any, Dict, Optional
-from urllib.parse import urljoin
 import asyncio
-from rich.table import Table
+from typing import TYPE_CHECKING, Any, Optional
+from urllib.parse import urljoin
 
 from core.schemas import ModuleResult
 
 if TYPE_CHECKING:
     from core.scanner import Scanner
+
 
 class BaseModule(ABC):
     name: str = "Base Module"
@@ -21,72 +21,33 @@ class BaseModule(ABC):
     def __init__(self):
         self.score = self.max_score
 
-    # Backward Compatibility Layer
-    def info(self, scanner: 'Scanner', message: str):
-        if hasattr(scanner, "logger"):
-            scanner.logger.info(f"[{self.name}] {message}")
-
-    def warning(self, scanner: 'Scanner', message: str):
-        if hasattr(scanner, "logger"):
-            scanner.logger.warning(f"[{self.name}] {message}")
-
-    def error(self, scanner: 'Scanner', message: str):
-        if hasattr(scanner, "logger"):
-            scanner.logger.error(f"[{self.name}] {message}")
-
-    def make_url(self, scanner: 'Scanner', path: str) -> str:
+    def make_url(self, scanner: "Scanner", path: str) -> str:
         return urljoin(scanner.target, path)
 
-    async def get(self, scanner: 'Scanner', url: str, **kwargs) -> Any:
+    async def get(self, scanner: "Scanner", url: str, **kwargs: Any) -> Any:
         kwargs.setdefault("timeout", self.timeout)
-        last_error = None
-        for _ in range(self.retries):
+        last_error: Optional[Exception] = None
+        attempts = max(1, self.retries)
+        for attempt in range(attempts):
             try:
                 return await scanner.client.get(url, **kwargs)
             except Exception as e:
                 last_error = e
-                await asyncio.sleep(0.5)
-        raise last_error
+                if attempt < attempts - 1:
+                    await asyncio.sleep(0.25 * (attempt + 1))
+        raise last_error  # type: ignore[misc]
 
-    async def head(self, scanner: 'Scanner', url: str, **kwargs) -> Any:
+    async def head(self, scanner: "Scanner", url: str, **kwargs: Any) -> Any:
         kwargs.setdefault("timeout", self.timeout)
         return await scanner.client.head(url, **kwargs)
 
-    def deduct(self, value: int):
+    def deduct(self, value: int) -> None:
         self.score = max(0, self.score - value)
 
-    def reset_score(self):
+    def reset_score(self) -> None:
         self.score = self.max_score
 
-    def add_report(self, scanner: 'Scanner', report: Dict[str, Any]):
-        """Legacy V1 Method: Converts V1 dict reports into V2 Pydantic ModuleResults."""
-        res = ModuleResult(
-            module_name=self.name,
-            score=report.get("score", self.score),
-            max_score=report.get("max_score", self.max_score),
-            description=report.get("description", ""),
-            data=report.get("rows", []) or ([{"Content": report.get("content")}] if "content" in report else [])
-        )
-        scanner.report.modules[self.name] = res
-
-    def print_table(self, scanner: 'Scanner', title: str, columns: list, rows: list, limit=None, footer=None):
-        pass # UI handled completely by scanner V2 now
-
-    def print_kv_table(self, scanner: 'Scanner', title: str, data: dict):
-        pass # UI handled completely by scanner V2 now
-
-    def print_status(self, scanner: 'Scanner', title: str, value: str):
-        pass # UI handled completely by scanner V2 now
-
-    def print_empty(self, scanner: 'Scanner', title: str, message: str = "No data found."):
-        pass # UI handled completely by scanner V2 now
-
-    # Module Execution
     @abstractmethod
-    async def run(self, scanner: 'Scanner') -> Optional[ModuleResult]:
-        """
-        Execute module. 
-        V2 modules should return a ModuleResult directly.
-        V1 modules can continue calling self.add_report() and returning None.
-        """
+    async def run(self, scanner: "Scanner") -> Optional[ModuleResult]:
+        """Execute module and return a Pydantic ModuleResult."""
         raise NotImplementedError

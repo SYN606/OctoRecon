@@ -1,0 +1,14 @@
+{
+  "login_keywords": ["login", "signin", "auth", "account"],
+  "admin_keywords": ["admin", "administrator", "manage", "dashboard", "panel"],
+  "api_keywords": ["/api/", "/v1/", "/v2/", "graphql", "swagger", "openapi"],
+  "archive_extensions": [".zip", ".rar", ".7z", ".tar", ".gz", ".bak", ".old", ".sql"],
+  "document_extensions": [".pdf", ".doc", ".docx", ".xls", ".xlsx", ".ppt", ".pptx"],
+  "js_extensions": [".js"],
+  "risk_priority": {
+    "High": 0,
+    "Medium": 1,
+    "Low": 2,
+    "Info": 3
+  }
+}

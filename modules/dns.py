@@ -6,9 +6,8 @@ Version: 2.0.0
 """
 
 import asyncio
-import socket
 from urllib.parse import urlparse
-from typing import Any, Dict, List, Optional, Set, Tuple
+from typing import Dict, List, Optional, Tuple
 
 import dns.asyncresolver
 import dns.resolver
@@ -16,6 +15,7 @@ import dns.reversename
 from rich.table import Table
 
 from core.base_module import BaseModule
+from core.data_loader import load_json_data
 from core.schemas import ModuleResult, Finding, Severity
 
 DANGLING_CNAME_TARGETS = [
@@ -141,8 +141,11 @@ class DNSScanner(BaseModule):
         # ---------------------------------------------------------
         # 1. Enumerate Standard Record Types
         # ---------------------------------------------------------
+        dns_cfg = await load_json_data("dns.json")
+        record_types = dns_cfg.get("record_types") or self.RECORD_TYPES
+
         raw_records: Dict[str, List[str]] = {}
-        record_tasks = {rtype: self._resolve_record(domain, rtype) for rtype in self.RECORD_TYPES}
+        record_tasks = {rtype: self._resolve_record(domain, rtype) for rtype in record_types}
         record_results = await asyncio.gather(*record_tasks.values(), return_exceptions=True)
 
         for rtype, res in zip(record_tasks.keys(), record_results):
@@ -159,6 +162,10 @@ class DNSScanner(BaseModule):
                     })
 
         # Check SRV records for common services if direct query yielded nothing
+        if hasattr(scanner, "shared_cache"):
+            scanner.shared_cache["dns_resolved_ips"] = list(
+                dict.fromkeys(raw_records.get("A", []) + raw_records.get("AAAA", []))
+            )
         if not raw_records.get("SRV"):
             for srv_prefix in ["_sip._tcp", "_autodiscover._tcp"]:
                 srv_target = f"{srv_prefix}.{domain}"

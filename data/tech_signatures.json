@@ -1,0 +1,2750 @@
+{
+  "header_signatures": {
+    "Server": {
+      "Apache": {
+        "category": "Web Server",
+        "pattern": "Apache/?([\\d\\.]+)?"
+      },
+      "Nginx": {
+        "category": "Web Server",
+        "pattern": "nginx/?([\\d\\.]+)?"
+      },
+      "Microsoft IIS": {
+        "category": "Web Server",
+        "pattern": "Microsoft-IIS/?([\\d\\.]+)?"
+      },
+      "LiteSpeed": {
+        "category": "Web Server",
+        "pattern": "LiteSpeed/?([\\d\\.]+)?"
+      },
+      "Caddy": {
+        "category": "Web Server",
+        "pattern": "Caddy/?([\\d\\.]+)?"
+      },
+      "OpenResty": {
+        "category": "Web Server",
+        "pattern": "openresty/?([\\d\\.]+)?"
+      },
+      "Apache Tomcat": {
+        "category": "Web Server",
+        "pattern": "(?:Apache-)?Tomcat/?([\\d\\.]+)?"
+      },
+      "Jetty": {
+        "category": "Web Server",
+        "pattern": "Jetty\\(?([\\d\\.]+)?"
+      },
+      "Cowboy": {
+        "category": "Web Server",
+        "pattern": "Cowboy"
+      },
+      "Gunicorn": {
+        "category": "Web Server",
+        "pattern": "gunicorn/?([\\d\\.]+)?"
+      },
+      "uWSGI": {
+        "category": "Web Server",
+        "pattern": "uWSGI"
+      },
+      "Kestrel": {
+        "category": "Web Server",
+        "pattern": "Kestrel"
+      },
+      "Google Frontend": {
+        "category": "Web Server",
+        "pattern": "\\bgws\\b"
+      },
+      "Amazon S3": {
+        "category": "Hosting",
+        "pattern": "AmazonS3"
+      },
+      "Werkzeug": {
+        "category": "Backend",
+        "pattern": "Werkzeug/?([\\d\\.]+)?"
+      },
+      "uvicorn": {
+        "category": "Backend",
+        "pattern": "uvicorn"
+      },
+      "Cloudflare": {
+        "category": "CDN",
+        "pattern": "cloudflare"
+      },
+      "DDoS-Guard": {
+        "category": "WAF",
+        "pattern": "ddos-guard"
+      },
+      "Node.js": {
+        "category": "Backend",
+        "pattern": "Node\\.js/?([\\d\\.]+)?"
+      },
+      "Deno": {
+        "category": "Backend",
+        "pattern": "Deno/?([\\d\\.]+)?"
+      },
+      "Bun": {
+        "category": "Backend",
+        "pattern": "\\bBun\\b"
+      },
+      "Puma": {
+        "category": "Web Server",
+        "pattern": "Puma/?([\\d\\.]+)?"
+      },
+      "Unicorn": {
+        "category": "Web Server",
+        "pattern": "[Uu]nicorn/?([\\d\\.]+)?"
+      },
+      "Phusion Passenger": {
+        "category": "Backend",
+        "pattern": "Phusion[_ ]Passenger/?([\\d\\.]+)?"
+      },
+      "GitHub.com": {
+        "category": "Hosting",
+        "pattern": "GitHub\\.com"
+      },
+      "Vercel": {
+        "category": "Hosting",
+        "pattern": "Vercel"
+      },
+      "Netlify": {
+        "category": "Hosting",
+        "pattern": "Netlify"
+      }
+    },
+    "X-Powered-By": {
+      "PHP": {
+        "category": "Backend",
+        "pattern": "PHP/?([\\d\\.]+)?"
+      },
+      "ASP.NET": {
+        "category": "Backend",
+        "pattern": "ASP\\.NET"
+      },
+      "Express": {
+        "category": "Backend",
+        "pattern": "Express"
+      },
+      "Next.js": {
+        "category": "Frontend Framework",
+        "pattern": "Next\\.js"
+      },
+      "Phusion Passenger": {
+        "category": "Backend",
+        "pattern": "Phusion Passenger"
+      },
+      "Fastify": {
+        "category": "Backend",
+        "pattern": "Fastify"
+      },
+      "NestJS": {
+        "category": "Backend",
+        "pattern": "NestJS"
+      },
+      "Umbraco": {
+        "category": "CMS",
+        "pattern": "Umbraco"
+      },
+      "AWS Lambda": {
+        "category": "Backend",
+        "pattern": "AWS Lambda"
+      }
+    },
+    "Via": {
+      "Heroku": {
+        "category": "Hosting",
+        "pattern": "vegur"
+      },
+      "Varnish": {
+        "category": "CDN",
+        "pattern": "varnish"
+      }
+    }
+  },
+  "presence_header_signatures": {
+    "CF-Ray": [
+      "Cloudflare",
+      "CDN"
+    ],
+    "X-Amz-Cf-Id": [
+      "Amazon CloudFront",
+      "CDN"
+    ],
+    "X-Akamai-Transformed": [
+      "Akamai",
+      "CDN"
+    ],
+    "X-Fastly-Request-ID": [
+      "Fastly",
+      "CDN"
+    ],
+    "X-Served-By": [
+      "Fastly",
+      "CDN"
+    ],
+    "X-Vercel-Id": [
+      "Vercel",
+      "Hosting"
+    ],
+    "X-Vercel-Cache": [
+      "Vercel",
+      "Hosting"
+    ],
+    "X-Nf-Request-Id": [
+      "Netlify",
+      "Hosting"
+    ],
+    "X-Github-Request-Id": [
+      "GitHub Pages",
+      "Hosting"
+    ],
+    "X-Sucuri-ID": [
+      "Sucuri",
+      "WAF"
+    ],
+    "X-Sucuri-Cache": [
+      "Sucuri",
+      "WAF"
+    ],
+    "X-Iinfo": [
+      "Imperva Incapsula",
+      "WAF"
+    ],
+    "X-Firewall-Protection": [
+      "Generic Firewall",
+      "WAF"
+    ],
+    "Strict-Transport-Security": [
+      "HSTS",
+      "Security"
+    ],
+    "Content-Security-Policy": [
+      "Content Security Policy",
+      "Security"
+    ],
+    "X-Frame-Options": [
+      "Clickjacking Protection",
+      "Security"
+    ],
+    "Permissions-Policy": [
+      "Permissions Policy",
+      "Security"
+    ],
+    "X-Drupal-Cache": [
+      "Drupal",
+      "CMS"
+    ],
+    "X-Drupal-Dynamic-Cache": [
+      "Drupal",
+      "CMS"
+    ],
+    "X-Varnish": [
+      "Varnish",
+      "Reverse Proxy"
+    ],
+    "X-Litespeed-Cache": [
+      "LiteSpeed Cache",
+      "Caching"
+    ],
+    "X-Turbo-Charged-By": [
+      "LiteSpeed",
+      "Web Server"
+    ],
+    "X-Pantheon-Styx-Hostname": [
+      "Pantheon",
+      "Hosting"
+    ],
+    "X-Wix-Request-Id": [
+      "Wix",
+      "CMS"
+    ],
+    "X-ShopId": [
+      "Shopify",
+      "CMS"
+    ],
+    "X-Shopify-Stage": [
+      "Shopify",
+      "CMS"
+    ],
+    "X-Kinsta-Cache": [
+      "Kinsta",
+      "Hosting"
+    ],
+    "X-Cacheable": [
+      "WP Engine",
+      "Hosting"
+    ],
+    "X-Redirect-By": [
+      "WordPress",
+      "CMS"
+    ],
+    "X-Pingback": [
+      "WordPress",
+      "CMS"
+    ],
+    "X-Content-Type-Options": [
+      "X-Content-Type-Options",
+      "Security"
+    ],
+    "X-XSS-Protection": [
+      "X-XSS-Protection",
+      "Security"
+    ],
+    "Referrer-Policy": [
+      "Referrer-Policy",
+      "Security"
+    ],
+    "Cross-Origin-Opener-Policy": [
+      "Cross-Origin-Opener-Policy",
+      "Security"
+    ],
+    "Cross-Origin-Resource-Policy": [
+      "Cross-Origin-Resource-Policy",
+      "Security"
+    ],
+    "Cross-Origin-Embedder-Policy": [
+      "Cross-Origin-Embedder-Policy",
+      "Security"
+    ],
+    "Expect-CT": [
+      "Expect-CT",
+      "Security"
+    ],
+    "NEL": [
+      "Network Error Logging",
+      "Security"
+    ],
+    "Report-To": [
+      "Reporting API",
+      "Security"
+    ],
+    "Server-Timing": [
+      "Server-Timing API",
+      "Observability"
+    ],
+    "X-B3-TraceId": [
+      "Zipkin / B3 Tracing",
+      "Observability"
+    ],
+    "traceparent": [
+      "W3C Trace Context",
+      "Observability"
+    ],
+    "X-Datadome": [
+      "DataDome",
+      "WAF"
+    ],
+    "X-Distil-Cs": [
+      "Distil Networks (Imperva)",
+      "WAF"
+    ],
+    "X-SigSci-Tags": [
+      "Signal Sciences",
+      "WAF"
+    ],
+    "X-Amz-Cf-Pop": [
+      "Amazon CloudFront",
+      "CDN"
+    ],
+    "X-Now-Trace": [
+      "Vercel",
+      "Hosting"
+    ]
+  },
+  "reverse_proxy_signatures": {
+    "Server": {
+      "Envoy": {
+        "category": "Reverse Proxy",
+        "pattern": "envoy"
+      },
+      "HAProxy": {
+        "category": "Reverse Proxy",
+        "pattern": "haproxy/?([\\d\\.]+)?"
+      },
+      "Traefik": {
+        "category": "Reverse Proxy",
+        "pattern": "traefik/?([\\d\\.]+)?"
+      },
+      "Varnish": {
+        "category": "Reverse Proxy",
+        "pattern": "varnish/?([\\d\\.]+)?"
+      },
+      "Squid": {
+        "category": "Reverse Proxy",
+        "pattern": "squid/?([\\d\\.]+)?"
+      },
+      "Apache Traffic Server": {
+        "category": "Reverse Proxy",
+        "pattern": "(?:ATS|ApacheTrafficServer)/?([\\d\\.]+)?"
+      },
+      "OpenResty": {
+        "category": "Reverse Proxy",
+        "pattern": "openresty/?([\\d\\.]+)?"
+      },
+      "Kong": {
+        "category": "Reverse Proxy",
+        "pattern": "kong/?([\\d\\.]+)?"
+      },
+      "Tyk": {
+        "category": "Reverse Proxy",
+        "pattern": "tyk"
+      },
+      "Zuul": {
+        "category": "Reverse Proxy",
+        "pattern": "zuul"
+      },
+      "Apache APISIX": {
+        "category": "Reverse Proxy",
+        "pattern": "APISIX"
+      },
+      "Pomerium": {
+        "category": "Reverse Proxy",
+        "pattern": "pomerium"
+      }
+    },
+    "Via": {
+      "Varnish": {
+        "category": "Reverse Proxy",
+        "pattern": "varnish"
+      },
+      "Squid": {
+        "category": "Reverse Proxy",
+        "pattern": "squid"
+      }
+    },
+    "X-Served-By": {
+      "Varnish": {
+        "category": "Reverse Proxy",
+        "pattern": ".+"
+      }
+    }
+  },
+  "cdn_signatures": {
+    "Server": {
+      "Cloudflare": {
+        "category": "CDN",
+        "pattern": "cloudflare"
+      },
+      "Akamai": {
+        "category": "CDN",
+        "pattern": "akamai"
+      },
+      "Fastly": {
+        "category": "CDN",
+        "pattern": "fastly"
+      },
+      "BunnyCDN": {
+        "category": "CDN",
+        "pattern": "bunnycdn"
+      },
+      "KeyCDN": {
+        "category": "CDN",
+        "pattern": "keycdn"
+      },
+      "StackPath": {
+        "category": "CDN",
+        "pattern": "stackpath"
+      },
+      "G-Core": {
+        "category": "CDN",
+        "pattern": "gcorelabs|g-core"
+      },
+      "CacheFly": {
+        "category": "CDN",
+        "pattern": "cachefly"
+      },
+      "Tencent Cloud CDN": {
+        "category": "CDN",
+        "pattern": "tencent"
+      },
+      "Alibaba Cloud CDN": {
+        "category": "CDN",
+        "pattern": "alicloud|alikunlun"
+      }
+    },
+    "Via": {
+      "CloudFront": {
+        "category": "CDN",
+        "pattern": "cloudfront"
+      },
+      "Fastly": {
+        "category": "CDN",
+        "pattern": "fastly"
+      },
+      "Akamai": {
+        "category": "CDN",
+        "pattern": "akamai"
+      }
+    },
+    "X-Cache": {
+      "CloudFront": {
+        "category": "CDN",
+        "pattern": "cloudfront"
+      },
+      "Fastly": {
+        "category": "CDN",
+        "pattern": "fastly"
+      }
+    },
+    "CF-Ray": {
+      "Cloudflare": {
+        "category": "CDN",
+        "pattern": ".+"
+      }
+    },
+    "CF-Cache-Status": {
+      "Cloudflare": {
+        "category": "CDN",
+        "pattern": ".+"
+      }
+    },
+    "X-Amz-Cf-Id": {
+      "Amazon CloudFront": {
+        "category": "CDN",
+        "pattern": ".+"
+      }
+    },
+    "X-Akamai-Transformed": {
+      "Akamai": {
+        "category": "CDN",
+        "pattern": ".+"
+      }
+    },
+    "X-Fastly-Request-ID": {
+      "Fastly": {
+        "category": "CDN",
+        "pattern": ".+"
+      }
+    },
+    "X-Served-By": {
+      "Fastly": {
+        "category": "CDN",
+        "pattern": ".*cache.*"
+      }
+    },
+    "X-Edge-Location": {
+      "Generic Edge CDN": {
+        "category": "CDN",
+        "pattern": ".+"
+      }
+    }
+  },
+  "waf_signatures": {
+    "Server": {
+      "Cloudflare": {
+        "category": "WAF",
+        "pattern": "cloudflare"
+      },
+      "Sucuri": {
+        "category": "WAF",
+        "pattern": "sucuri"
+      },
+      "Akamai": {
+        "category": "WAF",
+        "pattern": "akamai"
+      },
+      "Imperva": {
+        "category": "WAF",
+        "pattern": "imperva|incapsula"
+      },
+      "F5 BIG-IP": {
+        "category": "WAF",
+        "pattern": "bigip|f5"
+      },
+      "FortiWeb": {
+        "category": "WAF",
+        "pattern": "fortiweb"
+      },
+      "Barracuda": {
+        "category": "WAF",
+        "pattern": "barracuda"
+      },
+      "Azure WAF": {
+        "category": "WAF",
+        "pattern": "microsoft-azure-application-gateway"
+      },
+      "AWS WAF": {
+        "category": "WAF",
+        "pattern": "awselb|aws"
+      },
+      "DDoS-Guard": {
+        "category": "WAF",
+        "pattern": "ddos-guard"
+      },
+      "Radware": {
+        "category": "WAF",
+        "pattern": "radware"
+      },
+      "Reblaze": {
+        "category": "WAF",
+        "pattern": "reblaze"
+      },
+      "Wallarm": {
+        "category": "WAF",
+        "pattern": "wallarm"
+      }
+    },
+    "X-CDN": {
+      "Cloudflare": {
+        "category": "WAF",
+        "pattern": "cloudflare"
+      }
+    },
+    "X-Sucuri-ID": {
+      "Sucuri": {
+        "category": "WAF",
+        "pattern": ".+"
+      }
+    },
+    "X-Iinfo": {
+      "Imperva": {
+        "category": "WAF",
+        "pattern": ".+"
+      }
+    },
+    "X-Azure-Ref": {
+      "Azure WAF": {
+        "category": "WAF",
+        "pattern": ".+"
+      }
+    },
+    "CF-Ray": {
+      "Cloudflare": {
+        "category": "WAF",
+        "pattern": ".+"
+      }
+    },
+    "CF-Cache-Status": {
+      "Cloudflare": {
+        "category": "WAF",
+        "pattern": ".+"
+      }
+    },
+    "X-Firewall": {
+      "Generic WAF": {
+        "category": "WAF",
+        "pattern": ".+"
+      }
+    }
+  },
+  "cms_signatures": {
+    "Meta Generator": {
+      "WordPress": {
+        "category": "CMS",
+        "pattern": "wordpress\\s*([0-9.]+)?"
+      },
+      "Joomla": {
+        "category": "CMS",
+        "pattern": "joomla!?[\\s/]?([0-9.]+)?"
+      },
+      "Drupal": {
+        "category": "CMS",
+        "pattern": "drupal\\s*([0-9.]+)?"
+      },
+      "Magento": {
+        "category": "CMS",
+        "pattern": "magento\\s*([0-9.]+)?"
+      },
+      "Ghost": {
+        "category": "CMS",
+        "pattern": "ghost"
+      },
+      "Blogger": {
+        "category": "CMS",
+        "pattern": "blogger"
+      },
+      "Wix": {
+        "category": "CMS",
+        "pattern": "wix"
+      },
+      "Shopify": {
+        "category": "CMS",
+        "pattern": "shopify"
+      },
+      "Squarespace": {
+        "category": "CMS",
+        "pattern": "squarespace"
+      },
+      "Webflow": {
+        "category": "CMS",
+        "pattern": "webflow"
+      },
+      "TYPO3": {
+        "category": "CMS",
+        "pattern": "typo3"
+      },
+      "Hugo": {
+        "category": "Static Site Generator",
+        "pattern": "hugo\\s*([0-9.]+)?"
+      },
+      "Jekyll": {
+        "category": "Static Site Generator",
+        "pattern": "jekyll\\s*([0-9.]+)?"
+      },
+      "Gatsby": {
+        "category": "Static Site Generator",
+        "pattern": "gatsby"
+      },
+      "Eleventy": {
+        "category": "Static Site Generator",
+        "pattern": "eleventy|11ty"
+      },
+      "PrestaShop": {
+        "category": "CMS",
+        "pattern": "prestashop\\s*([0-9.]+)?"
+      },
+      "OpenCart": {
+        "category": "CMS",
+        "pattern": "opencart\\s*([0-9.]+)?"
+      },
+      "BigCommerce": {
+        "category": "CMS",
+        "pattern": "bigcommerce"
+      },
+      "Craft CMS": {
+        "category": "CMS",
+        "pattern": "craft\\s*cms\\s*([0-9.]+)?"
+      },
+      "Kirby": {
+        "category": "CMS",
+        "pattern": "kirby\\s*([0-9.]+)?"
+      },
+      "concrete5": {
+        "category": "CMS",
+        "pattern": "concrete5|concretecms\\s*([0-9.]+)?"
+      },
+      "Umbraco": {
+        "category": "CMS",
+        "pattern": "umbraco\\s*([0-9.]+)?"
+      },
+      "SharePoint": {
+        "category": "CMS",
+        "pattern": "sharepoint\\s*([0-9.]+)?"
+      },
+      "Wagtail": {
+        "category": "CMS",
+        "pattern": "wagtail\\s*([0-9.]+)?"
+      },
+      "Statamic": {
+        "category": "CMS",
+        "pattern": "statamic\\s*([0-9.]+)?"
+      }
+    },
+    "X-Powered-By": {
+      "ASP.NET": {
+        "category": "Framework",
+        "pattern": "ASP\\.NET"
+      },
+      "Laravel": {
+        "category": "Framework",
+        "pattern": "Laravel"
+      },
+      "Express": {
+        "category": "Framework",
+        "pattern": "Express"
+      },
+      "PHP": {
+        "category": "Language",
+        "pattern": "PHP/?([0-9.]+)?"
+      }
+    },
+    "HTML": {
+      "WordPress": {
+        "category": "CMS",
+        "pattern": "wp-content|wp-includes|wp-json"
+      },
+      "Joomla": {
+        "category": "CMS",
+        "pattern": "/media/system/|joomla!"
+      },
+      "Drupal": {
+        "category": "CMS",
+        "pattern": "drupal-settings-json|sites/default/files|Drupal.settings"
+      },
+      "Magento": {
+        "category": "CMS",
+        "pattern": "mage/cookies|Magento_Ui|static/version"
+      },
+      "Shopify": {
+        "category": "CMS",
+        "pattern": "cdn\\.shopify\\.com|Shopify.theme|shopify-payment-button"
+      },
+      "Wix": {
+        "category": "CMS",
+        "pattern": "static\\.wixstatic\\.com|wix-code-sdk|wix-image"
+      },
+      "Blogger": {
+        "category": "CMS",
+        "pattern": "blogger.googleusercontent.com|blogger"
+      },
+      "Ghost": {
+        "category": "CMS",
+        "pattern": "ghost-head|ghost-foot|ghost-content-api"
+      },
+      "Next.js": {
+        "category": "Framework",
+        "pattern": "__NEXT_DATA__|_next/static|_next/image"
+      },
+      "Nuxt.js": {
+        "category": "Framework",
+        "pattern": "__NUXT__|/_nuxt/"
+      },
+      "Laravel": {
+        "category": "Framework",
+        "pattern": "laravel_session|csrf-token"
+      },
+      "Django": {
+        "category": "Framework",
+        "pattern": "csrfmiddlewaretoken|__admin_media_prefix__"
+      },
+      "Flask": {
+        "category": "Framework",
+        "pattern": "flask|Werkzeug"
+      },
+      "Express": {
+        "category": "Framework",
+        "pattern": "express"
+      },
+      "ASP.NET": {
+        "category": "Framework",
+        "pattern": "__VIEWSTATE|__EVENTVALIDATION|WebResource\\.axd|ScriptResource\\.axd"
+      }
+    },
+    "Script": {
+      "WordPress": {
+        "category": "CMS",
+        "pattern": "/wp-content/|/wp-includes/"
+      },
+      "WooCommerce": {
+        "category": "Plugin",
+        "pattern": "woocommerce"
+      },
+      "Elementor": {
+        "category": "Plugin",
+        "pattern": "elementor"
+      },
+      "Joomla": {
+        "category": "CMS",
+        "pattern": "/media/system/js/"
+      },
+      "Drupal": {
+        "category": "CMS",
+        "pattern": "/sites/default/files/js/|drupal.js"
+      },
+      "Magento": {
+        "category": "CMS",
+        "pattern": "/static/version|Magento_"
+      },
+      "Shopify": {
+        "category": "CMS",
+        "pattern": "cdn.shopify.com|shopify"
+      },
+      "Wix": {
+        "category": "CMS",
+        "pattern": "wixstatic.com"
+      },
+      "Ghost": {
+        "category": "CMS",
+        "pattern": "ghost-sdk|ghost"
+      },
+      "Next.js": {
+        "category": "Framework",
+        "pattern": "/_next/static/"
+      },
+      "Nuxt.js": {
+        "category": "Framework",
+        "pattern": "/_nuxt/"
+      },
+      "React": {
+        "category": "Framework",
+        "pattern": "react(\\.min)?\\.js|react-dom"
+      },
+      "Vue.js": {
+        "category": "Framework",
+        "pattern": "vue(\\.runtime)?(\\.min)?\\.js"
+      },
+      "Angular": {
+        "category": "Framework",
+        "pattern": "angular(\\.min)?\\.js|zone\\.js"
+      },
+      "Svelte": {
+        "category": "Framework",
+        "pattern": "svelte"
+      },
+      "Ember.js": {
+        "category": "Framework",
+        "pattern": "ember(\\.min)?\\.js"
+      },
+      "Backbone.js": {
+        "category": "Framework",
+        "pattern": "backbone(\\.min)?\\.js"
+      },
+      "Alpine.js": {
+        "category": "Framework",
+        "pattern": "alpine(\\.min)?\\.js"
+      },
+      "Preact": {
+        "category": "Framework",
+        "pattern": "preact(\\.min)?\\.js"
+      }
+    },
+    "Cookie": {
+      "WordPress": {
+        "category": "CMS",
+        "pattern": "wordpress_|wp-settings-|wp-postpass_"
+      },
+      "WooCommerce": {
+        "category": "Plugin",
+        "pattern": "woocommerce_|woocommerce_items_in_cart|wp_woocommerce_session_"
+      },
+      "Joomla": {
+        "category": "CMS",
+        "pattern": "[a-f0-9]{32}"
+      },
+      "Drupal": {
+        "category": "CMS",
+        "pattern": "SESS[a-zA-Z0-9]+"
+      },
+      "Magento": {
+        "category": "CMS",
+        "pattern": "PHPSESSID|form_key|mage-cache"
+      },
+      "Shopify": {
+        "category": "CMS",
+        "pattern": "_shopify|cart_sig|cart_currency|secure_customer_sig"
+      },
+      "Ghost": {
+        "category": "CMS",
+        "pattern": "ghost-admin-api-session"
+      },
+      "Laravel": {
+        "category": "Framework",
+        "pattern": "laravel_session|XSRF-TOKEN"
+      },
+      "Django": {
+        "category": "Framework",
+        "pattern": "csrftoken|sessionid"
+      },
+      "Flask": {
+        "category": "Framework",
+        "pattern": "session="
+      },
+      "Express": {
+        "category": "Framework",
+        "pattern": "connect.sid"
+      },
+      "ASP.NET": {
+        "category": "Framework",
+        "pattern": "ASP\\.NET_SessionId|__RequestVerificationToken"
+      },
+      "NextAuth": {
+        "category": "Authentication",
+        "pattern": "next-auth"
+      },
+      "Supabase": {
+        "category": "Backend",
+        "pattern": "sb-[a-z0-9]+-auth-token"
+      },
+      "Firebase": {
+        "category": "Backend",
+        "pattern": "firebase"
+      },
+      "Auth0": {
+        "category": "Authentication",
+        "pattern": "auth0"
+      },
+      "Keycloak": {
+        "category": "Authentication",
+        "pattern": "KEYCLOAK_"
+      },
+      "Cloudflare": {
+        "category": "CDN",
+        "pattern": "__cf_bm|cf_clearance|__cflb"
+      }
+    },
+    "Header": {
+      "WordPress": {
+        "category": "CMS",
+        "header": "Link",
+        "pattern": "/wp-json/?"
+      },
+      "WordPress REST API": {
+        "category": "CMS",
+        "header": "X-Pingback",
+        "pattern": ".+"
+      },
+      "Drupal": {
+        "category": "CMS",
+        "header": "X-Generator",
+        "pattern": "Drupal"
+      },
+      "Laravel": {
+        "category": "Framework",
+        "header": "Set-Cookie",
+        "pattern": "laravel_session"
+      },
+      "Django": {
+        "category": "Framework",
+        "header": "Set-Cookie",
+        "pattern": "csrftoken|sessionid"
+      },
+      "Flask": {
+        "category": "Framework",
+        "header": "Server",
+        "pattern": "Werkzeug"
+      },
+      "Express": {
+        "category": "Framework",
+        "header": "X-Powered-By",
+        "pattern": "Express"
+      },
+      "ASP.NET": {
+        "category": "Framework",
+        "header": "X-Powered-By",
+        "pattern": "ASP\\.NET"
+      },
+      "Next.js": {
+        "category": "Framework",
+        "header": "X-Powered-By",
+        "pattern": "Next\\.js"
+      },
+      "Nuxt.js": {
+        "category": "Framework",
+        "header": "X-Powered-By",
+        "pattern": "Nuxt"
+      },
+      "Ghost": {
+        "category": "CMS",
+        "header": "X-Ghost-Cache",
+        "pattern": ".+"
+      },
+      "Shopify": {
+        "category": "CMS",
+        "header": "X-ShopId",
+        "pattern": ".+"
+      }
+    }
+  },
+  "cookie_prefix_signatures": [
+    [
+      "BIGipServer",
+      "F5 BIG-IP",
+      "WAF"
+    ],
+    [
+      "incap_ses_",
+      "Imperva Incapsula",
+      "WAF"
+    ],
+    [
+      "visid_incap_",
+      "Imperva Incapsula",
+      "WAF"
+    ],
+    [
+      "__cfruid",
+      "Cloudflare",
+      "CDN"
+    ],
+    [
+      "_gcl_",
+      "Google Ads",
+      "Ads"
+    ],
+    [
+      "_fbp",
+      "Meta Pixel",
+      "Ads"
+    ],
+    [
+      "__Secure-",
+      "Secure Cookie Prefix",
+      "Security"
+    ],
+    [
+      "__Host-",
+      "Host Cookie Prefix",
+      "Security"
+    ],
+    [
+      "AWSALB",
+      "AWS Application Load Balancer",
+      "Hosting"
+    ],
+    [
+      "AWSALBCORS",
+      "AWS Application Load Balancer",
+      "Hosting"
+    ],
+    [
+      "__stripe_",
+      "Stripe",
+      "Payment"
+    ],
+    [
+      "razorpay",
+      "Razorpay",
+      "Payment"
+    ],
+    [
+      "_hjid",
+      "Hotjar",
+      "Analytics"
+    ],
+    [
+      "amplitude_id",
+      "Amplitude",
+      "Analytics"
+    ]
+  ],
+  "html_signatures": {
+    "WordPress": {
+      "category": "CMS",
+      "patterns": [
+        "wp-content",
+        "wp-includes",
+        "wp-json"
+      ]
+    },
+    "Drupal": {
+      "category": "CMS",
+      "patterns": [
+        "/sites/default/",
+        "Drupal.settings"
+      ]
+    },
+    "Joomla": {
+      "category": "CMS",
+      "patterns": [
+        "joomla",
+        "/media/system/"
+      ]
+    },
+    "Wix": {
+      "category": "CMS",
+      "patterns": [
+        "wixstatic.com",
+        "wix.com"
+      ]
+    },
+    "Squarespace": {
+      "category": "CMS",
+      "patterns": [
+        "squarespace.com",
+        "static1.squarespace.com"
+      ]
+    },
+    "Shopify": {
+      "category": "CMS",
+      "patterns": [
+        "cdn.shopify.com",
+        "Shopify.theme"
+      ]
+    },
+    "Magento": {
+      "category": "CMS",
+      "patterns": [
+        "Mage.Cookies",
+        "/skin/frontend/"
+      ]
+    },
+    "Ghost": {
+      "category": "CMS",
+      "patterns": [
+        "content=\"Ghost",
+        "ghost-url"
+      ]
+    },
+    "TYPO3": {
+      "category": "CMS",
+      "patterns": [
+        "typo3conf",
+        "typo3temp"
+      ]
+    },
+    "Webflow": {
+      "category": "CMS",
+      "patterns": [
+        "webflow.com",
+        "data-wf-page"
+      ]
+    },
+    "PrestaShop": {
+      "category": "CMS",
+      "patterns": [
+        "prestashop"
+      ]
+    },
+    "OpenCart": {
+      "category": "CMS",
+      "patterns": [
+        "catalog/view/theme",
+        "route=product"
+      ]
+    },
+    "Blogger": {
+      "category": "CMS",
+      "patterns": [
+        "blogger.googleusercontent.com",
+        "blogger.com/static",
+        "data:blog",
+        "expr:widget",
+        "b:section",
+        "b:widget"
+      ]
+    },
+    "Laravel": {
+      "category": "Backend",
+      "patterns": [
+        "csrf-token",
+        "laravel"
+      ]
+    },
+    "Django": {
+      "category": "Backend",
+      "patterns": [
+        "csrfmiddlewaretoken",
+        "__admin_media_prefix__"
+      ]
+    },
+    "Ruby on Rails": {
+      "category": "Backend",
+      "patterns": [
+        "csrf-param",
+        "authenticity_token"
+      ]
+    },
+    "Symfony": {
+      "category": "Backend",
+      "patterns": [
+        "symfony"
+      ]
+    },
+    "CodeIgniter": {
+      "category": "Backend",
+      "patterns": [
+        "codeigniter"
+      ]
+    },
+    "ASP.NET": {
+      "category": "Backend",
+      "patterns": [
+        "__VIEWSTATE",
+        "__EVENTVALIDATION"
+      ]
+    },
+    "React": {
+      "category": "Frontend Framework",
+      "patterns": [
+        "react",
+        "__REACT_DEVTOOLS"
+      ]
+    },
+    "Next.js": {
+      "category": "Frontend Framework",
+      "patterns": [
+        "__NEXT_DATA__",
+        "_next/static"
+      ]
+    },
+    "Nuxt.js": {
+      "category": "Frontend Framework",
+      "patterns": [
+        "__NUXT__",
+        "_nuxt/"
+      ]
+    },
+    "Vue.js": {
+      "category": "Frontend Framework",
+      "patterns": [
+        "__vue__",
+        "vue.js"
+      ]
+    },
+    "Angular": {
+      "category": "Frontend Framework",
+      "patterns": [
+        "ng-version",
+        "ng-app"
+      ]
+    },
+    "Svelte": {
+      "category": "Frontend Framework",
+      "patterns": [
+        "svelte-"
+      ]
+    },
+    "Gatsby": {
+      "category": "Frontend Framework",
+      "patterns": [
+        "___gatsby"
+      ]
+    },
+    "Ember.js": {
+      "category": "Frontend Framework",
+      "patterns": [
+        "ember-view",
+        "data-ember-action"
+      ]
+    },
+    "Alpine.js": {
+      "category": "Frontend Framework",
+      "patterns": [
+        "x-data="
+      ]
+    },
+    "Sentry": {
+      "category": "Error Tracking",
+      "patterns": [
+        "sentry.io",
+        "sentry-trace"
+      ]
+    },
+    "New Relic": {
+      "category": "Observability",
+      "patterns": [
+        "newrelic.com",
+        "nr-data.net"
+      ]
+    },
+    "Segment": {
+      "category": "Analytics",
+      "patterns": [
+        "cdn.segment.com",
+        "segment.io"
+      ]
+    },
+    "HubSpot": {
+      "category": "Marketing",
+      "patterns": [
+        "hs-scripts.com",
+        "hsforms.net"
+      ]
+    },
+    "Intercom": {
+      "category": "Customer Support",
+      "patterns": [
+        "widget.intercom.io",
+        "intercomcdn.com"
+      ]
+    },
+    "Zendesk": {
+      "category": "Customer Support",
+      "patterns": [
+        "zdassets.com",
+        "zendesk.com"
+      ]
+    },
+    "Crisp": {
+      "category": "Customer Support",
+      "patterns": [
+        "client.crisp.chat"
+      ]
+    },
+    "Tawk.to": {
+      "category": "Customer Support",
+      "patterns": [
+        "embed.tawk.to"
+      ]
+    },
+    "Drift": {
+      "category": "Customer Support",
+      "patterns": [
+        "js.driftt.com"
+      ]
+    },
+    "Freshchat": {
+      "category": "Customer Support",
+      "patterns": [
+        "wchat.freshchat.com"
+      ]
+    },
+    "LiveChat": {
+      "category": "Customer Support",
+      "patterns": [
+        "cdn.livechatinc.com"
+      ]
+    },
+    "Optimizely": {
+      "category": "A/B Testing",
+      "patterns": [
+        "cdn.optimizely.com"
+      ]
+    },
+    "VWO": {
+      "category": "A/B Testing",
+      "patterns": [
+        "dev.visualwebsiteoptimizer.com"
+      ]
+    },
+    "Google Optimize": {
+      "category": "A/B Testing",
+      "patterns": [
+        "googleoptimize.com"
+      ]
+    },
+    "Cloudinary": {
+      "category": "Media/CDN",
+      "patterns": [
+        "res.cloudinary.com"
+      ]
+    },
+    "imgix": {
+      "category": "Media/CDN",
+      "patterns": [
+        ".imgix.net"
+      ]
+    },
+    "Contentful": {
+      "category": "Headless CMS",
+      "patterns": [
+        "cdn.contentful.com",
+        "images.ctfassets.net"
+      ]
+    },
+    "Sanity": {
+      "category": "Headless CMS",
+      "patterns": [
+        "cdn.sanity.io"
+      ]
+    },
+    "Strapi": {
+      "category": "Headless CMS",
+      "patterns": [
+        "strapi.io"
+      ]
+    },
+    "Prismic": {
+      "category": "Headless CMS",
+      "patterns": [
+        "prismic.io"
+      ]
+    },
+    "Storyblok": {
+      "category": "Headless CMS",
+      "patterns": [
+        "storyblok.com"
+      ]
+    },
+    "Apollo Client": {
+      "category": "API",
+      "patterns": [
+        "apollo-client",
+        "__APOLLO_STATE__"
+      ]
+    },
+    "Webpack": {
+      "category": "Build Tool",
+      "patterns": [
+        "webpackjsonp",
+        "__webpack_require__"
+      ]
+    },
+    "Vite": {
+      "category": "Build Tool",
+      "patterns": [
+        "/@vite/client"
+      ]
+    },
+    "Parcel": {
+      "category": "Build Tool",
+      "patterns": [
+        "parcelrequire"
+      ]
+    },
+    "Redux": {
+      "category": "State Management",
+      "patterns": [
+        "__REDUX_DEVTOOLS_EXTENSION__"
+      ]
+    },
+    "Firebase": {
+      "category": "Backend",
+      "patterns": [
+        "firebaseio.com",
+        "firebaseapp.com"
+      ]
+    },
+    "Supabase": {
+      "category": "Backend",
+      "patterns": [
+        "supabase.co",
+        "supabase.in"
+      ]
+    },
+    "Google reCAPTCHA v3": {
+      "category": "Security",
+      "patterns": [
+        "recaptcha/api.js?render="
+      ]
+    },
+    "Algolia Search": {
+      "category": "Search",
+      "patterns": [
+        "algolia.net",
+        "algolianet.com"
+      ]
+    }
+  },
+  "cookie_signatures": {
+    "PHPSESSID": [
+      "PHP",
+      "Backend"
+    ],
+    "JSESSIONID": [
+      "Java",
+      "Backend"
+    ],
+    "ASP.NET_SessionId": [
+      "ASP.NET",
+      "Backend"
+    ],
+    "laravel_session": [
+      "Laravel",
+      "Backend"
+    ],
+    "django_language": [
+      "Django",
+      "Backend"
+    ],
+    "csrftoken": [
+      "Django",
+      "Backend"
+    ],
+    "wordpress_logged_in": [
+      "WordPress",
+      "CMS"
+    ],
+    "wp-settings-time": [
+      "WordPress",
+      "CMS"
+    ],
+    "XSRF-TOKEN": [
+      "Laravel",
+      "Backend"
+    ],
+    "_ga": [
+      "Google Analytics",
+      "Analytics"
+    ],
+    "_gid": [
+      "Google Analytics",
+      "Analytics"
+    ],
+    "_hjSessionUser": [
+      "Hotjar",
+      "Analytics"
+    ],
+    "mp_mixpanel": [
+      "Mixpanel",
+      "Analytics"
+    ],
+    "__cf_bm": [
+      "Cloudflare",
+      "CDN"
+    ],
+    "__cfduid": [
+      "Cloudflare",
+      "CDN"
+    ],
+    "__Secure-next-auth.session-token": [
+      "NextAuth",
+      "Authentication"
+    ],
+    "PLAY_SESSION": [
+      "Play Framework",
+      "Backend"
+    ],
+    "symfony": [
+      "Symfony",
+      "Backend"
+    ],
+    "ci_session": [
+      "CodeIgniter",
+      "Backend"
+    ],
+    "sails.sid": [
+      "Sails.js",
+      "Backend"
+    ],
+    "koa.sess": [
+      "Koa.js",
+      "Backend"
+    ],
+    "_shopify_y": [
+      "Shopify",
+      "CMS"
+    ],
+    "wixLanguage": [
+      "Wix",
+      "CMS"
+    ],
+    "OptanonConsent": [
+      "OneTrust",
+      "Security"
+    ]
+  },
+  "script_signatures": {
+    "jquery": [
+      "jQuery",
+      "JS Library"
+    ],
+    "lodash": [
+      "Lodash",
+      "JS Library"
+    ],
+    "underscore": [
+      "Underscore.js",
+      "JS Library"
+    ],
+    "moment.js": [
+      "Moment.js",
+      "JS Library"
+    ],
+    "moment.min.js": [
+      "Moment.js",
+      "JS Library"
+    ],
+    "axios": [
+      "Axios",
+      "JS Library"
+    ],
+    "d3.min.js": [
+      "D3.js",
+      "JS Library"
+    ],
+    "d3.v": [
+      "D3.js",
+      "JS Library"
+    ],
+    "chart.js": [
+      "Chart.js",
+      "JS Library"
+    ],
+    "three.min.js": [
+      "Three.js",
+      "JS Library"
+    ],
+    "gsap": [
+      "GSAP",
+      "JS Library"
+    ],
+    "swiper": [
+      "Swiper.js",
+      "JS Library"
+    ],
+    "htmx": [
+      "htmx",
+      "JS Library"
+    ],
+    "backbone": [
+      "Backbone.js",
+      "JS Library"
+    ],
+    "knockout": [
+      "Knockout.js",
+      "JS Library"
+    ],
+    "popper": [
+      "Popper.js",
+      "JS Library"
+    ],
+    "prototype.js": [
+      "Prototype.js",
+      "JS Library"
+    ],
+    "modernizr": [
+      "Modernizr",
+      "JS Library"
+    ],
+    "react": [
+      "React",
+      "Frontend Framework"
+    ],
+    "_next": [
+      "Next.js",
+      "Frontend Framework"
+    ],
+    "vue": [
+      "Vue.js",
+      "Frontend Framework"
+    ],
+    "angular": [
+      "Angular",
+      "Frontend Framework"
+    ],
+    "alpine": [
+      "Alpine.js",
+      "Frontend Framework"
+    ],
+    "ember": [
+      "Ember.js",
+      "Frontend Framework"
+    ],
+    "bootstrap": [
+      "Bootstrap",
+      "CSS Framework"
+    ],
+    "tailwind": [
+      "Tailwind CSS",
+      "CSS Framework"
+    ],
+    "bulma": [
+      "Bulma",
+      "CSS Framework"
+    ],
+    "foundation.min.js": [
+      "Foundation",
+      "CSS Framework"
+    ],
+    "materialize": [
+      "Materialize CSS",
+      "CSS Framework"
+    ],
+    "semantic.min": [
+      "Semantic UI",
+      "CSS Framework"
+    ],
+    "fontawesome": [
+      "Font Awesome",
+      "CSS Framework"
+    ],
+    "font-awesome": [
+      "Font Awesome",
+      "CSS Framework"
+    ],
+    "analytics.js": [
+      "Google Analytics",
+      "Analytics"
+    ],
+    "gtag": [
+      "Google Analytics",
+      "Analytics"
+    ],
+    "matomo": [
+      "Matomo",
+      "Analytics"
+    ],
+    "hotjar": [
+      "Hotjar",
+      "Analytics"
+    ],
+    "mixpanel": [
+      "Mixpanel",
+      "Analytics"
+    ],
+    "clarity.ms": [
+      "Microsoft Clarity",
+      "Analytics"
+    ],
+    "amplitude": [
+      "Amplitude",
+      "Analytics"
+    ],
+    "fullstory": [
+      "FullStory",
+      "Analytics"
+    ],
+    "heap": [
+      "Heap Analytics",
+      "Analytics"
+    ],
+    "plausible.io": [
+      "Plausible Analytics",
+      "Analytics"
+    ],
+    "cloudflareinsights.com": [
+      "Cloudflare Web Analytics",
+      "Analytics"
+    ],
+    "googletagmanager.com": [
+      "Google Tag Manager",
+      "Tag Manager"
+    ],
+    "tealium": [
+      "Tealium",
+      "Tag Manager"
+    ],
+    "adobedtm.com": [
+      "Adobe Experience Platform Launch",
+      "Tag Manager"
+    ],
+    "googlesyndication.com": [
+      "Google AdSense",
+      "Ads"
+    ],
+    "doubleclick.net": [
+      "Google DoubleClick",
+      "Ads"
+    ],
+    "adsbygoogle": [
+      "Google AdSense",
+      "Ads"
+    ],
+    "amazon-adsystem.com": [
+      "Amazon Ads",
+      "Ads"
+    ],
+    "media.net": [
+      "Media.net",
+      "Ads"
+    ],
+    "taboola": [
+      "Taboola",
+      "Ads"
+    ],
+    "outbrain": [
+      "Outbrain",
+      "Ads"
+    ],
+    "criteo": [
+      "Criteo",
+      "Ads"
+    ],
+    "js.stripe.com": [
+      "Stripe",
+      "Payment"
+    ],
+    "paypalobjects.com": [
+      "PayPal",
+      "Payment"
+    ],
+    "paypal.com/sdk": [
+      "PayPal",
+      "Payment"
+    ],
+    "checkout.razorpay.com": [
+      "Razorpay",
+      "Payment"
+    ],
+    "js.braintreegateway.com": [
+      "Braintree",
+      "Payment"
+    ],
+    "js.squareup.com": [
+      "Square",
+      "Payment"
+    ],
+    "cashfree.com": [
+      "Cashfree",
+      "Payment"
+    ],
+    "payu.in": [
+      "PayU",
+      "Payment"
+    ],
+    "instamojo.com": [
+      "Instamojo",
+      "Payment"
+    ],
+    "billdesk.com": [
+      "BillDesk",
+      "Payment"
+    ],
+    "ccavenue.com": [
+      "CCAvenue",
+      "Payment"
+    ],
+    "securegw-stage.paytm.in": [
+      "Paytm",
+      "Payment"
+    ],
+    "securegw.paytm.in": [
+      "Paytm",
+      "Payment"
+    ],
+    "recaptcha": [
+      "Google reCAPTCHA",
+      "Security"
+    ],
+    "hcaptcha.com": [
+      "hCaptcha",
+      "Security"
+    ],
+    "challenges.cloudflare.com/turnstile": [
+      "Cloudflare Turnstile",
+      "Security"
+    ],
+    "cookielaw.org": [
+      "OneTrust",
+      "Security"
+    ],
+    "onetrust": [
+      "OneTrust",
+      "Security"
+    ],
+    "sentry.io": [
+      "Sentry",
+      "Error Tracking"
+    ],
+    "browser.sentry-cdn.com": [
+      "Sentry",
+      "Error Tracking"
+    ],
+    "js-agent.newrelic.com": [
+      "New Relic",
+      "Observability"
+    ],
+    "cdn.segment.com": [
+      "Segment",
+      "Analytics"
+    ],
+    "js.hs-scripts.com": [
+      "HubSpot",
+      "Marketing"
+    ],
+    "widget.intercom.io": [
+      "Intercom",
+      "Customer Support"
+    ],
+    "static.zdassets.com": [
+      "Zendesk",
+      "Customer Support"
+    ],
+    "client.crisp.chat": [
+      "Crisp",
+      "Customer Support"
+    ],
+    "embed.tawk.to": [
+      "Tawk.to",
+      "Customer Support"
+    ],
+    "js.driftt.com": [
+      "Drift",
+      "Customer Support"
+    ],
+    "wchat.freshchat.com": [
+      "Freshchat",
+      "Customer Support"
+    ],
+    "cdn.optimizely.com": [
+      "Optimizely",
+      "A/B Testing"
+    ],
+    "visualwebsiteoptimizer.com": [
+      "VWO",
+      "A/B Testing"
+    ],
+    "googleoptimize.com": [
+      "Google Optimize",
+      "A/B Testing"
+    ],
+    "polyfill.io": [
+      "Polyfill.io",
+      "JS Library"
+    ],
+    "apollo-client": [
+      "Apollo Client",
+      "API"
+    ],
+    "graphql-request": [
+      "GraphQL",
+      "API"
+    ],
+    "workbox": [
+      "Workbox (PWA)",
+      "Frontend Framework"
+    ],
+    "algolia": [
+      "Algolia Search",
+      "Search"
+    ],
+    "typesense": [
+      "Typesense Search",
+      "Search"
+    ],
+    "meilisearch": [
+      "MeiliSearch",
+      "Search"
+    ]
+  },
+  "link_signatures": {
+    "fonts.googleapis.com": [
+      "Google Fonts",
+      "Fonts"
+    ],
+    "fonts.gstatic.com": [
+      "Google Fonts",
+      "Fonts"
+    ],
+    "use.typekit.net": [
+      "Adobe Fonts (Typekit)",
+      "Fonts"
+    ],
+    "fonts.adobe.com": [
+      "Adobe Fonts",
+      "Fonts"
+    ],
+    "fast.fonts.net": [
+      "Fonts.com (Monotype)",
+      "Fonts"
+    ],
+    "cloud.typography.com": [
+      "Hoefler&Co",
+      "Fonts"
+    ],
+    "use.fontawesome.com": [
+      "Font Awesome",
+      "Fonts"
+    ],
+    "cdnjs.cloudflare.com": [
+      "cdnjs (Cloudflare)",
+      "CDN"
+    ],
+    "cdn.jsdelivr.net": [
+      "jsDelivr",
+      "CDN"
+    ],
+    "unpkg.com": [
+      "unpkg",
+      "CDN"
+    ],
+    "bootstrap": [
+      "Bootstrap",
+      "CSS Framework"
+    ],
+    "bulma": [
+      "Bulma",
+      "CSS Framework"
+    ],
+    "materialize": [
+      "Materialize CSS",
+      "CSS Framework"
+    ],
+    "res.cloudinary.com": [
+      "Cloudinary",
+      "Media/CDN"
+    ],
+    "imgix.net": [
+      "imgix",
+      "Media/CDN"
+    ],
+    "images.ctfassets.net": [
+      "Contentful",
+      "Headless CMS"
+    ],
+    "cdn.sanity.io": [
+      "Sanity",
+      "Headless CMS"
+    ],
+    "kit.fontawesome.com": [
+      "Font Awesome",
+      "Fonts"
+    ],
+    "fonts.bunny.net": [
+      "Bunny Fonts",
+      "Fonts"
+    ]
+  },
+  "inline_js_signatures": {
+    "gtag(": [
+      "Google Analytics GA4",
+      "Analytics"
+    ],
+    "ga(": [
+      "Google Analytics Universal",
+      "Analytics"
+    ],
+    "dataLayer": [
+      "Google Tag Manager",
+      "Tag Manager"
+    ],
+    "gtm.start": [
+      "Google Tag Manager",
+      "Tag Manager"
+    ],
+    "adsbygoogle": [
+      "Google AdSense",
+      "Advertising"
+    ],
+    "googletag.pubads": [
+      "Google Publisher Tags",
+      "Advertising"
+    ],
+    "FB.init": [
+      "Facebook Login",
+      "Authentication"
+    ],
+    "facebook-jssdk": [
+      "Facebook SDK",
+      "Authentication"
+    ],
+    "grecaptcha": [
+      "Google reCAPTCHA",
+      "Security"
+    ],
+    "hcaptcha": [
+      "hCaptcha",
+      "Security"
+    ],
+    "Stripe(": [
+      "Stripe",
+      "Payment"
+    ],
+    "paypal.Buttons": [
+      "PayPal",
+      "Payment"
+    ],
+    "Razorpay(": [
+      "Razorpay",
+      "Payment"
+    ],
+    "mixpanel.init": [
+      "Mixpanel",
+      "Analytics"
+    ],
+    "hj(": [
+      "Hotjar",
+      "Analytics"
+    ],
+    "clarity(": [
+      "Microsoft Clarity",
+      "Analytics"
+    ],
+    "YT.Player": [
+      "YouTube",
+      "Video Player"
+    ],
+    "Sentry.init": [
+      "Sentry",
+      "Error Tracking"
+    ],
+    "newrelic.config": [
+      "New Relic",
+      "Observability"
+    ],
+    "analytics.load": [
+      "Segment",
+      "Analytics"
+    ],
+    "zE(": [
+      "Zendesk",
+      "Customer Support"
+    ],
+    "$crisp": [
+      "Crisp",
+      "Customer Support"
+    ],
+    "Tawk_API": [
+      "Tawk.to",
+      "Customer Support"
+    ],
+    "drift.load": [
+      "Drift",
+      "Customer Support"
+    ],
+    "__APOLLO_STATE__": [
+      "Apollo Client",
+      "API"
+    ],
+    "webpackJsonp": [
+      "Webpack",
+      "Build Tool"
+    ]
+  },
+  "dom_attribute_signatures": {
+    "ng-app": [
+      "Angular",
+      "Frontend Framework"
+    ],
+    "ng-version": [
+      "Angular",
+      "Frontend Framework"
+    ],
+    "x-data": [
+      "Alpine.js",
+      "Frontend Framework"
+    ],
+    "x-show": [
+      "Alpine.js",
+      "Frontend Framework"
+    ],
+    "wire:id": [
+      "Livewire",
+      "Frontend Framework"
+    ],
+    "wire:model": [
+      "Livewire",
+      "Frontend Framework"
+    ],
+    "hx-get": [
+      "HTMX",
+      "Frontend Framework"
+    ],
+    "hx-post": [
+      "HTMX",
+      "Frontend Framework"
+    ],
+    "data-bs-toggle": [
+      "Bootstrap",
+      "CSS Framework"
+    ],
+    "data-toggle": [
+      "Bootstrap",
+      "CSS Framework"
+    ],
+    "data-aos": [
+      "AOS",
+      "JS Library"
+    ],
+    "data-fancybox": [
+      "FancyBox",
+      "JS Library"
+    ],
+    "v-bind": [
+      "Vue.js",
+      "Frontend Framework"
+    ],
+    "v-if": [
+      "Vue.js",
+      "Frontend Framework"
+    ],
+    "v-for": [
+      "Vue.js",
+      "Frontend Framework"
+    ],
+    "data-reactroot": [
+      "React",
+      "Frontend Framework"
+    ],
+    "data-server-rendered": [
+      "Vue.js (SSR)",
+      "Frontend Framework"
+    ],
+    "data-turbo": [
+      "Turbo (Hotwire)",
+      "Frontend Framework"
+    ],
+    "data-controller": [
+      "Stimulus (Hotwire)",
+      "Frontend Framework"
+    ],
+    "astro-island": [
+      "Astro",
+      "Frontend Framework"
+    ]
+  },
+  "url_signatures": {
+    "googleapis.com": [
+      "Google APIs",
+      "Services"
+    ],
+    "gstatic.com": [
+      "Google",
+      "Services"
+    ],
+    "google.com/maps": [
+      "Google Maps",
+      "Services"
+    ],
+    "maps.googleapis.com": [
+      "Google Maps",
+      "Services"
+    ],
+    "fonts.googleapis.com": [
+      "Google Fonts",
+      "Fonts"
+    ],
+    "youtube.com": [
+      "YouTube",
+      "Video Player"
+    ],
+    "youtu.be": [
+      "YouTube",
+      "Video Player"
+    ],
+    "youtube-nocookie.com": [
+      "YouTube",
+      "Video Player"
+    ],
+    "player.vimeo.com": [
+      "Vimeo",
+      "Video Player"
+    ],
+    "facebook.net": [
+      "Facebook SDK",
+      "Authentication"
+    ],
+    "connect.facebook.net": [
+      "Facebook SDK",
+      "Authentication"
+    ],
+    "facebook.com": [
+      "Facebook",
+      "Social"
+    ],
+    "cdnjs.cloudflare.com": [
+      "cdnjs",
+      "CDN"
+    ],
+    "cdn.jsdelivr.net": [
+      "jsDelivr",
+      "CDN"
+    ],
+    "unpkg.com": [
+      "unpkg",
+      "CDN"
+    ],
+    "cdn.shopify.com": [
+      "Shopify",
+      "CMS"
+    ],
+    "wixstatic.com": [
+      "Wix",
+      "CMS"
+    ],
+    "js.stripe.com": [
+      "Stripe",
+      "Payment"
+    ],
+    "checkout.razorpay.com": [
+      "Razorpay",
+      "Payment"
+    ],
+    "paypal.com": [
+      "PayPal",
+      "Payment"
+    ],
+    "recaptcha": [
+      "Google reCAPTCHA",
+      "Security"
+    ],
+    "hcaptcha.com": [
+      "hCaptcha",
+      "Security"
+    ],
+    "sentry.io": [
+      "Sentry",
+      "Error Tracking"
+    ],
+    "newrelic.com": [
+      "New Relic",
+      "Observability"
+    ],
+    "segment.com": [
+      "Segment",
+      "Analytics"
+    ],
+    "hubspot.com": [
+      "HubSpot",
+      "Marketing"
+    ],
+    "intercom.io": [
+      "Intercom",
+      "Customer Support"
+    ],
+    "zendesk.com": [
+      "Zendesk",
+      "Customer Support"
+    ],
+    "contentful.com": [
+      "Contentful",
+      "Headless CMS"
+    ],
+    "sanity.io": [
+      "Sanity",
+      "Headless CMS"
+    ],
+    "cloudinary.com": [
+      "Cloudinary",
+      "Media/CDN"
+    ],
+    "algolia.net": [
+      "Algolia Search",
+      "Search"
+    ],
+    "algolianet.com": [
+      "Algolia Search",
+      "Search"
+    ]
+  },
+  "tech_version_patterns": {
+    "jQuery": [
+      "jquery[-.]([\\d.]+)",
+      "jquery\\.min\\.js\\?v=([\\d.]+)"
+    ],
+    "Bootstrap": [
+      "bootstrap[-.]([\\d.]+)",
+      "bootstrap@([\\d.]+)"
+    ],
+    "Font Awesome": [
+      "fontawesome[-.]([\\d.]+)",
+      "font-awesome[-.]([\\d.]+)"
+    ],
+    "Swiper.js": [
+      "swiper[@/.-]([\\d.]+)",
+      "swiper-bundle\\.min\\.js\\?v=([\\d.]+)"
+    ],
+    "OWL Carousel": [
+      "owl(?:\\.|-)carousel[-.]([\\d.]+)"
+    ],
+    "React": [
+      "react[@/-]([\\d.]+)",
+      "react\\.production\\.min\\.js\\?v=([\\d.]+)"
+    ],
+    "Vue.js": [
+      "vue[@/-]([\\d.]+)",
+      "vue\\.global\\.js\\?v=([\\d.]+)"
+    ],
+    "Angular": [
+      "angular[@/-]([\\d.]+)"
+    ],
+    "Lodash": [
+      "lodash[@/.-]([\\d.]+)"
+    ],
+    "Moment.js": [
+      "moment[@/.-]([\\d.]+)"
+    ],
+    "Axios": [
+      "axios[@/.-]([\\d.]+)"
+    ],
+    "D3.js": [
+      "d3[@/.v-]([\\d.]+)"
+    ],
+    "Chart.js": [
+      "chart(?:\\.js)?[@/.-]([\\d.]+)"
+    ],
+    "Three.js": [
+      "three[@/.-]([\\d.]+)"
+    ],
+    "GSAP": [
+      "gsap[@/.-]([\\d.]+)"
+    ],
+    "Alpine.js": [
+      "alpinejs?[@/.-]([\\d.]+)"
+    ],
+    "Tailwind CSS": [
+      "tailwindcss[@/.-]([\\d.]+)"
+    ],
+    "Materialize CSS": [
+      "materialize[@/.-]([\\d.]+)"
+    ],
+    "Modernizr": [
+      "modernizr[@/.-]([\\d.]+)"
+    ],
+    "Underscore.js": [
+      "underscore[@/.-]([\\d.]+)"
+    ],
+    "Popper.js": [
+      "popper[@/.-]([\\d.]+)"
+    ],
+    "Knockout.js": [
+      "knockout[@/.-]([\\d.]+)"
+    ],
+    "Backbone.js": [
+      "backbone[@/.-]([\\d.]+)"
+    ],
+    "Ember.js": [
+      "ember[@/.-]([\\d.]+)"
+    ],
+    "Preact": [
+      "preact[@/.-]([\\d.]+)"
+    ],
+    "htmx": [
+      "htmx\\.org@([\\d.]+)",
+      "htmx[@/.-]([\\d.]+)"
+    ],
+    "jQuery UI": [
+      "jquery-ui[@/.-]([\\d.]+)"
+    ]
+  },
+  "form_signatures": {
+    "__VIEWSTATE": [
+      "ASP.NET",
+      "Backend"
+    ],
+    "__EVENTVALIDATION": [
+      "ASP.NET",
+      "Backend"
+    ],
+    "csrfmiddlewaretoken": [
+      "Django",
+      "Backend"
+    ],
+    "authenticity_token": [
+      "Ruby on Rails",
+      "Backend"
+    ],
+    "_token": [
+      "Laravel",
+      "Backend"
+    ],
+    "g-recaptcha-response": [
+      "Google reCAPTCHA",
+      "Security"
+    ],
+    "h-captcha-response": [
+      "hCaptcha",
+      "Security"
+    ],
+    "cf-turnstile-response": [
+      "Cloudflare Turnstile",
+      "Security"
+    ],
+    "wpcf7-form-tag": [
+      "Contact Form 7 (WordPress)",
+      "Plugin"
+    ],
+    "gform_submit": [
+      "Gravity Forms (WordPress)",
+      "Plugin"
+    ],
+    "nf-field": [
+      "Ninja Forms (WordPress)",
+      "Plugin"
+    ],
+    "wc-order-fields": [
+      "WooCommerce",
+      "Plugin"
+    ]
+  },
+  "os_signatures": {
+    "Ubuntu": {
+      "category": "Operating System",
+      "headers": [
+        "ubuntu"
+      ],
+      "html": [
+        "apache2 ubuntu default page",
+        "ubuntu logo"
+      ]
+    },
+    "Debian": {
+      "category": "Operating System",
+      "headers": [
+        "debian"
+      ],
+      "html": []
+    },
+    "CentOS": {
+      "category": "Operating System",
+      "headers": [
+        "centos"
+      ],
+      "html": []
+    },
+    "Rocky Linux": {
+      "category": "Operating System",
+      "headers": [
+        "rocky"
+      ],
+      "html": []
+    },
+    "AlmaLinux": {
+      "category": "Operating System",
+      "headers": [
+        "alma"
+      ],
+      "html": []
+    },
+    "Fedora": {
+      "category": "Operating System",
+      "headers": [
+        "fedora"
+      ],
+      "html": []
+    },
+    "Alpine Linux": {
+      "category": "Operating System",
+      "headers": [
+        "alpine"
+      ],
+      "html": []
+    },
+    "FreeBSD": {
+      "category": "Operating System",
+      "headers": [
+        "freebsd"
+      ],
+      "html": []
+    },
+    "OpenBSD": {
+      "category": "Operating System",
+      "headers": [
+        "openbsd"
+      ],
+      "html": []
+    },
+    "Windows Server": {
+      "category": "Operating System",
+      "headers": [
+        "microsoft-iis",
+        "asp.net",
+        "win64",
+        "windows"
+      ],
+      "html": []
+    }
+  },
+  "db_error_patterns": {
+    "MySQL": [
+      "you have an error in your sql syntax",
+      "mysql_fetch_array\\(\\)",
+      "mysqli_",
+      "warning:\\s*mysql",
+      "supplied argument is not a valid mysql"
+    ],
+    "PostgreSQL": [
+      "pg_query\\(\\)",
+      "pg_exec\\(\\)",
+      "postgresql.*error",
+      "unterminated quoted string at or near",
+      "invalid input syntax for"
+    ],
+    "Microsoft SQL Server": [
+      "microsoft sql server",
+      "unclosed quotation mark after the character string",
+      "odbc sql server driver",
+      "sqlserverexception"
+    ],
+    "Oracle": [
+      "ora-\\d{5}",
+      "oracle error",
+      "oracle.*driver"
+    ],
+    "SQLite": [
+      "sqlite3?::",
+      "sqlite_error",
+      "unable to open database file",
+      "sqlite\\.oledb"
+    ],
+    "MongoDB": [
+      "mongoerror",
+      "mongodb\\\\.driver",
+      "e11000 duplicate key error"
+    ]
+  },
+  "db_header_hints": {
+    "mysqlnd": "MySQL",
+    "pdo_mysql": "MySQL",
+    "mysqli": "MySQL",
+    "pdo_pgsql": "PostgreSQL",
+    "pgsql": "PostgreSQL",
+    "sqlsrv": "Microsoft SQL Server",
+    "oci8": "Oracle"
+  },
+  "admin_panel_paths": {
+    "/phpmyadmin/": [
+      "phpMyAdmin",
+      "Database Admin Panel"
+    ],
+    "/pma/": [
+      "phpMyAdmin",
+      "Database Admin Panel"
+    ],
+    "/phpMyAdmin/": [
+      "phpMyAdmin",
+      "Database Admin Panel"
+    ],
+    "/adminer.php": [
+      "Adminer",
+      "Database Admin Panel"
+    ],
+    "/adminer/": [
+      "Adminer",
+      "Database Admin Panel"
+    ],
+    "/pgadmin4/": [
+      "pgAdmin",
+      "Database Admin Panel"
+    ],
+    "/wp-admin/": [
+      "WordPress Admin",
+      "CMS Admin Panel"
+    ],
+    "/wp-login.php": [
+      "WordPress Login",
+      "CMS Admin Panel"
+    ],
+    "/administrator/": [
+      "Joomla Admin",
+      "CMS Admin Panel"
+    ],
+    "/user/login": [
+      "Drupal Login",
+      "CMS Admin Panel"
+    ],
+    "/admin/": [
+      "Generic Admin Panel",
+      "Admin Panel"
+    ]
+  },
+  "sensitive_paths": {
+    "/.git/config": "Git repository exposure",
+    "/.git/HEAD": "Git repository exposure",
+    "/.env": "Environment file exposure",
+    "/.htaccess": "Apache config exposure",
+    "/composer.json": "Composer manifest exposure",
+    "/package.json": "NPM manifest exposure",
+    "/.DS_Store": "macOS metadata exposure",
+    "/web.config": "IIS config exposure",
+    "/wp-config.php.bak": "WordPress config backup exposure",
+    "/config.php.bak": "Config backup exposure",
+    "/.svn/entries": "SVN repository exposure",
+    "/backup.zip": "Backup archive exposure",
+    "/database.sql": "SQL dump exposure",
+    "/dump.sql": "SQL dump exposure",
+    "/.aws/credentials": "AWS credentials exposure",
+    "/docker-compose.yml": "Docker Compose config exposure",
+    "/id_rsa": "SSH private key exposure"
+  },
+  "api_endpoint_paths": {
+    "/graphql": "GraphQL API",
+    "/api/graphql": "GraphQL API",
+    "/swagger.json": "Swagger/OpenAPI spec",
+    "/swagger-ui.html": "Swagger UI",
+    "/openapi.json": "OpenAPI spec",
+    "/api/swagger.json": "Swagger/OpenAPI spec",
+    "/.well-known/openid-configuration": "OpenID Connect discovery",
+    "/api/v1/": "REST API root"
+  },
+  "eol_version_rules": {
+    "jQuery": [
+      [
+        3,
+        0,
+        0
+      ],
+      "jQuery < 3.0 has known XSS issues (CVE-2020-11022/11023)."
+    ],
+    "WordPress": [
+      [
+        5,
+        8,
+        0
+      ],
+      "Older WordPress core releases have multiple known CVEs."
+    ],
+    "PHP": [
+      [
+        7,
+        4,
+        0
+      ],
+      "PHP versions below 7.4 are end-of-life and unsupported."
+    ],
+    "Bootstrap": [
+      [
+        4,
+        0,
+        0
+      ],
+      "Bootstrap 3.x has known XSS issues in tooltip/popover."
+    ],
+    "Drupal": [
+      [
+        9,
+        0,
+        0
+      ],
+      "Older Drupal versions have multiple known CVEs (Drupalgeddon family)."
+    ],
+    "Joomla": [
+      [
+        4,
+        0,
+        0
+      ],
+      "Older Joomla releases have multiple known CVEs."
+    ]
+  },
+  "favicon_hashes": {}
+}

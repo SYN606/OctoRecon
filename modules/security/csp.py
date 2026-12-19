@@ -6,6 +6,7 @@ VERSION : 1.0.0
 from rich.table import Table
 
 from core.base_module import BaseModule
+from core.data_loader import load_json_data
 from core.models import ModuleResult, Finding, Severity
 
 
@@ -39,6 +40,15 @@ class Module(BaseModule):
     async def run(self, scanner):
 
         self.reset_score()
+
+        csp_cfg = await load_json_data("csp.json")
+        if csp_cfg:
+            if csp_cfg.get("required_directives"):
+                self.REQUIRED_DIRECTIVES = list(csp_cfg["required_directives"])
+            if csp_cfg.get("always_dangerous"):
+                self.ALWAYS_DANGEROUS = list(csp_cfg["always_dangerous"])
+            if csp_cfg.get("context_sensitive_directives"):
+                self.CONTEXT_SENSITIVE_DIRECTIVES = tuple(csp_cfg["context_sensitive_directives"])
 
         response = getattr(scanner, "response", None)
         if response is None:

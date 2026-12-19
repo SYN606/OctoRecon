@@ -77,6 +77,7 @@ ALLOW_PRIVATE_TARGETS = _bool_val("OCTORECON_ALLOW_PRIVATE_TARGETS", _HTTP.get("
 _raw_db_path = os.environ.get("OCTORECON_DB_PATH", _DB.get("path", str(DATABASE_DIR / "octorecon.db")))
 _db_path_obj = Path(_raw_db_path)
 DB_PATH = _db_path_obj if _db_path_obj.is_absolute() else (BASE_DIR / _db_path_obj)
+IPINFO_DB_PATH = _str_or_none("OCTORECON_IPINFO_DB_PATH", _DB.get("ipinfo_path"))
 
 # --- Web Server Configuration ---
 WEB_HOST = str(os.environ.get("OCTORECON_HOST", _WEB.get("host", "127.0.0.1")))

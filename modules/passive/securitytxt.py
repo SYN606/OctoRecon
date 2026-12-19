@@ -7,6 +7,7 @@ VERSION : 2.0.0
 from urllib.parse import urljoin
 
 from core.base_module import BaseModule
+from core.data_loader import load_json_data
 from core.models import ModuleResult, Finding, Severity
 
 
@@ -37,6 +38,14 @@ class Module(BaseModule):
 
     async def run(self, scanner):
         self.reset_score()
+
+        paths_cfg = (await load_json_data("discovery_paths.json")).get("securitytxt", {})
+        if paths_cfg.get("locations"):
+            self.LOCATIONS = list(paths_cfg["locations"])
+        if paths_cfg.get("required_fields"):
+            self.REQUIRED_FIELDS = list(paths_cfg["required_fields"])
+        if paths_cfg.get("optional_fields"):
+            self.OPTIONAL_FIELDS = list(paths_cfg["optional_fields"])
 
         response = None
         location = None

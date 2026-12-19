@@ -10,6 +10,7 @@ from urllib.parse import urljoin
 from bs4 import BeautifulSoup
 
 from core.base_module import BaseModule
+from core.data_loader import load_json_data
 from core.models import ModuleResult, Finding, Severity
 from rich.table import Table
 
@@ -48,6 +49,20 @@ class Module(BaseModule):
 
         self.reset_score()
 
+        js_cfg = await load_json_data("javascript.json")
+        if js_cfg.get("api_patterns"):
+            self.API_PATTERNS = list(js_cfg["api_patterns"])
+        if js_cfg.get("secret_patterns"):
+            self.SECRET_PATTERNS = dict(js_cfg["secret_patterns"])
+        firebase_keywords = js_cfg.get("firebase_keywords") or [
+            "firebase", "firebaseapp.com", "firebaseio.com", "firestore", "googleapis.com"
+        ]
+        admin_keywords = js_cfg.get("admin_keywords") or [
+            "admin", "administrator", "root", "password", "passwd",
+            "token", "secret", "apikey", "api_key", "accesskey",
+            "privatekey", "jwt", "bearer", "authorization",
+        ]
+
         html_text = ""
         if hasattr(scanner, "shared_cache") and "root_html" in scanner.shared_cache:
             html_text = scanner.shared_cache["root_html"]
@@ -76,10 +91,12 @@ class Module(BaseModule):
                     data={"error": str(e), "score": 0, "max_score": self.max_score},
                 )
 
-        soup = BeautifulSoup(
-            html_text,
-            "html.parser",
-        )
+        soup = scanner.get_root_soup() if hasattr(scanner, "get_root_soup") else None
+        if not isinstance(soup, BeautifulSoup):
+            soup = BeautifulSoup(
+                html_text,
+                "html.parser",
+            )
 
         js_files = []
         api_hits = []
@@ -117,6 +134,10 @@ class Module(BaseModule):
         async def _analyze_js(js):
             if js in scripts_cache:
                 text = scripts_cache[js]
+            elif callable(getattr(scanner, "fetch_cached", None)) and asyncio.iscoroutinefunction(scanner.fetch_cached):
+                text = await scanner.fetch_cached(f"js:{js}", js, timeout=8) or ""
+                if text:
+                    scripts_cache[js] = text
             else:
                 try:
                     async with sem:
@@ -145,7 +166,7 @@ class Module(BaseModule):
 
             # Firebase References
             lower = text.lower()
-            for keyword in ["firebase", "firebaseapp.com", "firebaseio.com", "firestore", "googleapis.com"]:
+            for keyword in firebase_keywords:
                 if keyword in lower:
                     local_fb.append(js)
                     break
@@ -174,11 +195,6 @@ class Module(BaseModule):
             # IPv4 Addresses
             ips = sorted(set(re.findall(r"(?:\d{1,3}\.){3}\d{1,3}", text)))
 
-            admin_keywords = [
-                "admin", "administrator", "root", "password", "passwd",
-                "token", "secret", "apikey", "api_key", "accesskey",
-                "privatekey", "jwt", "bearer", "authorization",
-            ]
             keyword_hits = [kw for kw in admin_keywords if kw in lower]
 
             return {

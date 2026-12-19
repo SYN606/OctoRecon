@@ -3,10 +3,12 @@ ROBOTS FINDER Module
 Author : 0ct0pu3 / SYN606
 VERSION : 2.0.0
 """
+import asyncio
 from urllib.parse import urljoin
 from rich.table import Table
 
 from core.base_module import BaseModule
+from core.data_loader import load_json_data
 from core.schemas import ModuleResult, Finding, Severity
 
 class Module(BaseModule):
@@ -24,6 +26,10 @@ class Module(BaseModule):
         result = ModuleResult(module_name=self.name, max_score=self.max_score)
         self.reset_score()
 
+        robots_cfg = await load_json_data("robots.json")
+        if robots_cfg.get("sensitive_keywords"):
+            self.SENSITIVE_KEYWORDS = list(robots_cfg["sensitive_keywords"])
+
         # Check shared cache first
         text = None
         if hasattr(scanner, "shared_cache") and "robots" in scanner.shared_cache:
@@ -32,21 +38,24 @@ class Module(BaseModule):
         if not text:
             url = urljoin(scanner.target, "/robots.txt")
             try:
-                response = await self.get(scanner, url, follow_redirects=True, timeout=8)
-                if response.status_code == 200:
-                    text = response.text
-                    if hasattr(scanner, "shared_cache"):
-                        scanner.shared_cache["robots"] = text
-                else:
-                    result.score = self.max_score
-                    result.description = f"robots.txt not found (HTTP {response.status_code})."
-                    result.data = [{"Directive": "Status", "Value": f"Not Found (HTTP {response.status_code})"}]
-                    result.findings.append(Finding(
-                        title="robots.txt Not Present",
-                        severity=Severity.INFO,
-                        description="No robots.txt policy was detected (standard for many modern apps)."
-                    ))
-                    return result
+                if callable(getattr(scanner, "fetch_cached", None)) and asyncio.iscoroutinefunction(scanner.fetch_cached):
+                    text = await scanner.fetch_cached("robots", url, timeout=8)
+                if text is None:
+                    response = await self.get(scanner, url, follow_redirects=True, timeout=8)
+                    if response.status_code == 200:
+                        text = response.text
+                        if hasattr(scanner, "shared_cache"):
+                            scanner.shared_cache["robots"] = text
+                    else:
+                        result.score = self.max_score
+                        result.description = f"robots.txt not found (HTTP {response.status_code})."
+                        result.data = [{"Directive": "Status", "Value": f"Not Found (HTTP {response.status_code})"}]
+                        result.findings.append(Finding(
+                            title="robots.txt Not Present",
+                            severity=Severity.INFO,
+                            description="No robots.txt policy was detected (standard for many modern apps)."
+                        ))
+                        return result
             except Exception as e:
                 result.score = self.max_score
                 result.description = f"Unable to fetch robots.txt: {e}"

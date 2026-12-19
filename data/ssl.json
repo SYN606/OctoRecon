@@ -1,0 +1,16 @@
+{
+  "weak_cipher_markers": [
+    "RC4",
+    "3DES",
+    "DES",
+    "NULL",
+    "EXPORT",
+    "MD5",
+    "PSK",
+    "ANON"
+  ],
+  "legacy_tls_protocols": [
+    "TLSv1",
+    "TLSv1.1"
+  ]
+}

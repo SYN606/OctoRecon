@@ -1,0 +1,18 @@
+{
+  "required_directives": [
+    "default-src",
+    "script-src",
+    "object-src",
+    "base-uri",
+    "frame-ancestors"
+  ],
+  "always_dangerous": [
+    "'unsafe-inline'",
+    "'unsafe-eval'"
+  ],
+  "context_sensitive_directives": [
+    "script-src",
+    "object-src",
+    "default-src"
+  ]
+}

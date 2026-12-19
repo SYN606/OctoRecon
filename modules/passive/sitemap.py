@@ -6,10 +6,12 @@ VERSION : 2.0.0
 
 from __future__ import annotations
 
+import asyncio
 import xml.etree.ElementTree as ET
 from urllib.parse import urljoin
 
 from core.base_module import BaseModule
+from core.data_loader import load_json_data
 from core.models import ModuleResult, Finding, Severity
 
 
@@ -28,26 +30,40 @@ class Module(BaseModule):
     async def run(self, scanner):
         self.reset_score()
 
-        response = None
+        paths_cfg = (await load_json_data("discovery_paths.json")).get("sitemap", {})
+        if paths_cfg.get("locations"):
+            self.LOCATIONS = list(paths_cfg["locations"])
+
+        response_text = None
         location = None
 
         for path in self.LOCATIONS:
+            url = urljoin(scanner.target, path)
             try:
-                r = await self.get(
-                    scanner,
-                    urljoin(scanner.target, path),
-                    follow_redirects=True,
-                )
-                if r.status_code == 200:
-                    response = r
-                    location = path
-                    break
+                if path == "/sitemap.xml" and callable(getattr(scanner, "fetch_cached", None)) and asyncio.iscoroutinefunction(scanner.fetch_cached):
+                    cached_text = await scanner.fetch_cached("sitemap", url, timeout=8)
+                    if cached_text:
+                        response_text = cached_text
+                        location = path
+                        break
+                else:
+                    r = await self.get(
+                        scanner,
+                        url,
+                        follow_redirects=True,
+                    )
+                    if r.status_code == 200:
+                        response_text = r.text
+                        location = path
+                        if path == "/sitemap.xml" and hasattr(scanner, "shared_cache"):
+                            scanner.shared_cache["sitemap"] = response_text
+                        break
             except Exception:
                 continue
 
         findings: list[Finding] = []
 
-        if response is None:
+        if response_text is None:
             findings.append(Finding(
                 title="Sitemap Not Found",
                 severity=Severity.INFO,
@@ -62,7 +78,7 @@ class Module(BaseModule):
             )
 
         try:
-            root = ET.fromstring(response.text)
+            root = ET.fromstring(response_text)
         except Exception as e:
             findings.append(Finding(
                 title="Invalid Sitemap XML",

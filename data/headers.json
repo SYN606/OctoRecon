@@ -1,0 +1,22 @@
+{
+  "info_disclosure_headers": {
+    "Server": 2,
+    "X-Powered-By": 2,
+    "X-AspNet-Version": 2,
+    "X-AspNetMvc-Version": 2,
+    "X-Generator": 1,
+    "X-Runtime": 1,
+    "X-Version": 1
+  },
+  "remediations": {
+    "Content-Security-Policy": "Add Content-Security-Policy: default-src 'self'; object-src 'none'; base-uri 'self'; frame-ancestors 'self'",
+    "Strict-Transport-Security": "Add Strict-Transport-Security: max-age=31536000; includeSubDomains; preload",
+    "X-Frame-Options": "Add X-Frame-Options: DENY (or SAMEORIGIN) alongside CSP frame-ancestors",
+    "X-Content-Type-Options": "Add X-Content-Type-Options: nosniff",
+    "Referrer-Policy": "Add Referrer-Policy: strict-origin-when-cross-origin",
+    "Permissions-Policy": "Add Permissions-Policy: camera=(), microphone=(), geolocation=()",
+    "Cross-Origin-Embedder-Policy": "Add Cross-Origin-Embedder-Policy: require-corp",
+    "Cross-Origin-Opener-Policy": "Add Cross-Origin-Opener-Policy: same-origin",
+    "Cross-Origin-Resource-Policy": "Add Cross-Origin-Resource-Policy: same-origin"
+  }
+}

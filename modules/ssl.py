@@ -13,6 +13,7 @@ from urllib.parse import urlparse
 from rich.table import Table
 
 from core.base_module import BaseModule
+from core.data_loader import load_json_data
 from core.schemas import ModuleResult, Finding, Severity
 
 WEAK_CIPHER_MARKERS = (
@@ -66,6 +67,34 @@ class SSLScanner(BaseModule):
                     cipher,
                 )
 
+    def _probe_legacy_tls_sync(
+        self,
+        hostname: str,
+        port: int = 443,
+        timeout: int = 5,
+    ) -> list[str]:
+        """Probe whether deprecated TLSv1.0 or TLSv1.1 handshakes are accepted."""
+        accepted = []
+        checks = []
+        if hasattr(ssl.TLSVersion, "TLSv1"):
+            checks.append(("TLSv1.0", ssl.TLSVersion.TLSv1))
+        if hasattr(ssl.TLSVersion, "TLSv1_1"):
+            checks.append(("TLSv1.1", ssl.TLSVersion.TLSv1_1))
+
+        for label, tls_ver in checks:
+            try:
+                ctx = ssl.SSLContext(ssl.PROTOCOL_TLS_CLIENT)
+                ctx.check_hostname = False
+                ctx.verify_mode = ssl.CERT_NONE
+                ctx.minimum_version = tls_ver
+                ctx.maximum_version = tls_ver
+                with socket.create_connection((hostname, port), timeout=timeout) as sock:
+                    with ctx.wrap_socket(sock, server_hostname=hostname):
+                        accepted.append(label)
+            except Exception:
+                continue
+        return accepted
+
     async def run(self, scanner):
 
         parsed = urlparse(scanner.target)
@@ -104,6 +133,9 @@ class SSLScanner(BaseModule):
                 findings=[Finding(title="Invalid Hostname for SSL", severity=Severity.HIGH, description="Hostname could not be extracted.")],
                 data=[{"Property": k, "Value": str(v)} for k, v in data.items()]
             )
+
+        ssl_cfg = await load_json_data("ssl.json")
+        weak_markers = tuple(ssl_cfg.get("weak_cipher_markers") or WEAK_CIPHER_MARKERS)
 
         loop = asyncio.get_running_loop()
 
@@ -283,7 +315,7 @@ class SSLScanner(BaseModule):
                 ))
 
             weak_cipher = any(marker in cipher_name.upper()
-                              for marker in WEAK_CIPHER_MARKERS)
+                              for marker in weak_markers)
 
             if weak_cipher:
                 findings.append(f"Weak cipher detected ({cipher_name}).")
@@ -294,6 +326,26 @@ class SSLScanner(BaseModule):
                 ))
             else:
                 score += 10
+
+            if getattr(scanner, "active_mode", False):
+                try:
+                    legacy_accepted = await loop.run_in_executor(
+                        None,
+                        self._probe_legacy_tls_sync,
+                        hostname,
+                    )
+                    if legacy_accepted:
+                        score = max(0, score - 8)
+                        joined = ", ".join(legacy_accepted)
+                        findings.append(f"Deprecated TLS protocol(s) accepted: {joined}.")
+                        module_findings.append(Finding(
+                            title=f"Deprecated TLS Protocols Accepted ({joined})",
+                            severity=Severity.HIGH,
+                            description=f"Server still accepts legacy protocol(s) {joined}, enabling downgrade attacks.",
+                            remediation="Disable TLS 1.0 and TLS 1.1 on the server/load balancer and enforce TLS 1.2+ only.",
+                        ))
+                except Exception:
+                    pass
 
             if not module_findings:
                 module_findings.append(Finding(

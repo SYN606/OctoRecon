@@ -17,7 +17,19 @@ import httpx
 from bs4 import BeautifulSoup
 from rich.table import Table
 from core.base_module import BaseModule
+from core.data_loader import load_json_data
 from core.schemas import ModuleResult, Finding, Severity
+
+IGNORED_SCHEMES = (
+    "#",
+    "javascript:",
+    "mailto:",
+    "tel:",
+    "data:",
+    "blob:",
+    "about:",
+    "cid:",
+)
 
 SOCIAL_DOMAINS = {
     "facebook.com",
@@ -66,12 +78,12 @@ JS_EXTENSIONS = (".js", )
 
 class LinkExtractor:
 
-    def __init__(self, target, html):
+    def __init__(self, target, html, soup=None):
 
         self.target = target
         self.base_domain = urlparse(target).netloc
 
-        self.soup = BeautifulSoup(
+        self.soup = soup if isinstance(soup, BeautifulSoup) else BeautifulSoup(
             html,
             "html.parser",
         )
@@ -82,9 +94,9 @@ class LinkExtractor:
             return None
 
         url = url.strip()
+        lower = url.lower()
 
-        if (url.startswith("#") or url.startswith("javascript:")
-                or url.startswith("mailto:") or url.startswith("tel:")):
+        if lower.startswith(IGNORED_SCHEMES):
             return None
 
         return urljoin(
@@ -316,6 +328,11 @@ class BrokenLinkScanner(BaseModule):
 
     async def run(self, scanner):
 
+        bl_cfg = await load_json_data("broken_links.json")
+        if bl_cfg:
+            if bl_cfg.get("social_domains"):
+                SOCIAL_DOMAINS.update(bl_cfg["social_domains"])
+
         response = getattr(scanner, "response", None)
         if response is None or not getattr(response, "text", None):
             try:
@@ -336,9 +353,11 @@ class BrokenLinkScanner(BaseModule):
                     data=[]
                 )
 
+        shared_soup = scanner.get_root_soup() if hasattr(scanner, "get_root_soup") else None
         extractor = LinkExtractor(
             scanner.target,
             response.text,
+            soup=shared_soup,
         )
 
         links = extractor.extract()

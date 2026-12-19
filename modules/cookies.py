@@ -7,6 +7,7 @@ VERSION : 2.0.0
 from rich.table import Table
 from http.cookies import SimpleCookie
 from core.base_module import BaseModule
+from core.data_loader import load_json_data
 from core.schemas import ModuleResult, Finding, Severity
 
 class CookieScanner(BaseModule):
@@ -56,6 +57,14 @@ class CookieScanner(BaseModule):
             scanner.console.print(table)
             return result
 
+        cookie_cfg = await load_json_data("cookies.json")
+        session_keywords = cookie_cfg.get("session_keywords") or [
+            "sess", "auth", "token", "jwt", "login", "user", "secret", "sid"
+        ]
+        analytics_keywords = cookie_cfg.get("analytics_keywords") or [
+            "_ga", "_gid", "_gat", "_fbp", "utm", "analytics", "kndctr", "mp_", "_cf_c", "_cf_bm", "ajs_"
+        ]
+
         score = self.max_score
         parsed_cookies = []
 
@@ -79,8 +88,8 @@ class CookieScanner(BaseModule):
                     else:
                         samesite = "Missing"
 
-                    is_session = any(k in name.lower() for k in ["sess", "auth", "token", "jwt", "login", "user", "secret", "sid"])
-                    is_analytics = any(k in name.lower() for k in ["_ga", "_gid", "_gat", "_fbp", "utm", "analytics", "kndctr", "mp_", "_cf_c", "_cf_bm", "ajs_"])
+                    is_session = any(k in name.lower() for k in session_keywords)
+                    is_analytics = any(k in name.lower() for k in analytics_keywords)
 
                     issues = []
                     if not is_secure and scanner.target.startswith("https"):

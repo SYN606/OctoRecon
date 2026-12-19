@@ -15,6 +15,7 @@ from urllib.parse import unquote, urljoin, urlparse
 from bs4 import BeautifulSoup, Comment
 
 from core.base_module import BaseModule
+from core.data_loader import load_json_data
 from core.models import Finding, ModuleResult, Severity
 
 
@@ -310,6 +311,19 @@ class Module(BaseModule):
     async def run(self, scanner):
         self.reset_score()
 
+        email_cfg = await load_json_data("emails.json")
+        if email_cfg:
+            if email_cfg.get("common_paths"):
+                self.COMMON_PATHS = list(email_cfg["common_paths"])
+            if email_cfg.get("generic_prefixes"):
+                self.GENERIC_PREFIXES = set(email_cfg["generic_prefixes"])
+            if email_cfg.get("invalid_domains"):
+                self.INVALID_DOMAINS = set(email_cfg["invalid_domains"])
+            if email_cfg.get("asset_extension_tlds"):
+                self.ASSET_EXTENSION_TLDS = set(email_cfg["asset_extension_tlds"])
+            if email_cfg.get("discovery_keywords"):
+                self.DISCOVERY_KEYWORDS = tuple(email_cfg["discovery_keywords"])
+
         email_sources: Dict[str, Set[str]] = {}
         visited: Set[str] = set()
         sem = asyncio.Semaphore(10)
@@ -372,6 +386,11 @@ class Module(BaseModule):
         async def _fetch_js(js_u: str) -> Tuple[str, str | None]:
             if js_u in scripts_cache:
                 return js_u, scripts_cache[js_u]
+            if callable(getattr(scanner, "fetch_cached", None)) and asyncio.iscoroutinefunction(scanner.fetch_cached):
+                txt = await scanner.fetch_cached(f"js:{js_u}", js_u, timeout=6)
+                if txt:
+                    scripts_cache[js_u] = txt
+                return js_u, txt
             async with sem:
                 try:
                     js_resp = await self.get(scanner, js_u, follow_redirects=True, timeout=6)

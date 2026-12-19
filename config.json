@@ -10,7 +10,8 @@
     "allow_private_targets": false
   },
   "database": {
-    "path": "database/octorecon.db"
+    "path": "database/octorecon.db",
+    "ipinfo_path": ""
   },
   "web": {
     "host": "127.0.0.1",

@@ -1,0 +1,17 @@
+{
+  "sensitive_keywords": [
+    "admin",
+    "backup",
+    "private",
+    "config",
+    ".git",
+    "test",
+    "dev",
+    "internal",
+    "db",
+    "database",
+    "staging",
+    "old",
+    "secret"
+  ]
+}

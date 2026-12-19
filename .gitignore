@@ -44,7 +44,9 @@ database/*.sqlite*
 database/*.db-journal
 *.json
 !config.json
+!data/*.json
 *.html
+uv.lock
 
 # =========================
 # IDEs and Editors

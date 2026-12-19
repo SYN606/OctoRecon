@@ -1,0 +1,29 @@
+{
+  "common_methods": [
+    "GET",
+    "POST",
+    "HEAD",
+    "OPTIONS",
+    "PUT",
+    "PATCH",
+    "DELETE",
+    "TRACE",
+    "CONNECT"
+  ],
+  "watch_methods": [
+    "PROPFIND",
+    "PROPPATCH",
+    "MKCOL",
+    "COPY",
+    "MOVE",
+    "LOCK",
+    "UNLOCK",
+    "SEARCH"
+  ],
+  "dangerous_weights": {
+    "TRACE": 8,
+    "PUT": 5,
+    "DELETE": 5,
+    "CONNECT": 4
+  }
+}

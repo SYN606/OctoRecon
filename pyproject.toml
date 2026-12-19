@@ -18,6 +18,7 @@ dependencies = [
     "python-whois==0.9.5",
     "reportlab==4.4.3",
     "rich==14.1.0",
+    "shodan>=1.31.0",
     "tldextract==5.3.0",
     "typer>=0.27.3",
     "uvicorn>=0.54.0",

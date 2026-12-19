@@ -1,0 +1,17 @@
+{
+  "record_types": [
+    "A",
+    "AAAA",
+    "MX",
+    "NS",
+    "TXT",
+    "SOA",
+    "CNAME",
+    "CAA",
+    "SRV",
+    "PTR",
+    "DS",
+    "DNSKEY",
+    "TLSA"
+  ]
+}

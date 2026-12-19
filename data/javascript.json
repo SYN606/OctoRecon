@@ -1,0 +1,46 @@
+{
+  "api_patterns": [
+    "/api/[A-Za-z0-9_\\-/]+",
+    "/v1/[A-Za-z0-9_\\-/]+",
+    "/v2/[A-Za-z0-9_\\-/]+",
+    "/graphql",
+    "/graphql/",
+    "/rest/",
+    "/oauth/",
+    "/auth/",
+    "/login",
+    "/logout",
+    "/register"
+  ],
+  "secret_patterns": {
+    "AWS Access Key": "AKIA[0-9A-Z]{16}",
+    "Google API Key": "AIza[0-9A-Za-z\\-_]{35}",
+    "JWT": "eyJ[A-Za-z0-9_\\-]+\\.[A-Za-z0-9_\\-]+\\.[A-Za-z0-9_\\-]+",
+    "Bearer Token": "Bearer\\s+[A-Za-z0-9\\-_\\.=]+",
+    "Stripe Live": "sk_live_[0-9A-Za-z]+",
+    "Slack Token": "xox[baprs]-[A-Za-z0-9-]+"
+  },
+  "firebase_keywords": [
+    "firebase",
+    "firebaseapp.com",
+    "firebaseio.com",
+    "firestore",
+    "googleapis.com"
+  ],
+  "admin_keywords": [
+    "admin",
+    "administrator",
+    "root",
+    "password",
+    "passwd",
+    "token",
+    "secret",
+    "apikey",
+    "api_key",
+    "accesskey",
+    "privatekey",
+    "jwt",
+    "bearer",
+    "authorization"
+  ]
+}

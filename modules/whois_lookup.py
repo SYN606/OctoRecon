@@ -7,13 +7,16 @@ VERSION : 1.0.0
 import asyncio
 import ipaddress
 import logging
-from datetime import datetime, timezone
+from datetime import datetime
 from urllib.parse import urlparse
 
 from rich.table import Table
 
 from core.base_module import BaseModule
 from core.schemas import ModuleResult, Finding, Severity
+
+_WHOIS_CACHE: dict[str, dict] = {}
+_WHOIS_CACHE_MAX = 256
 
 # Suppress noisy socket connection errors from python-whois on unsupported modern TLDs
 logging.getLogger("whois").setLevel(logging.CRITICAL)
@@ -110,13 +113,16 @@ class Module(BaseModule):
         info_dict = {}
         findings: list[Finding] = []
 
-        # 1. Try modern RDAP over HTTPS first (fast, reliable, port 443)
-        try:
-            rdap_data = await self._query_rdap(scanner, domain)
-            if rdap_data:
-                info_dict = rdap_data
-        except Exception:
-            info_dict = {}
+        if domain in _WHOIS_CACHE:
+            info_dict = dict(_WHOIS_CACHE[domain])
+        else:
+            # 1. Try modern RDAP over HTTPS first (fast, reliable, port 443)
+            try:
+                rdap_data = await self._query_rdap(scanner, domain)
+                if rdap_data:
+                    info_dict = rdap_data
+            except Exception:
+                info_dict = {}
 
         # 2. Fallback to legacy port-43 python-whois if RDAP has no data
         if not info_dict and WHOIS_AVAILABLE:
@@ -137,6 +143,10 @@ class Module(BaseModule):
                 info_dict = {}
 
         if info_dict:
+            if domain not in _WHOIS_CACHE:
+                if len(_WHOIS_CACHE) >= _WHOIS_CACHE_MAX:
+                    _WHOIS_CACHE.pop(next(iter(_WHOIS_CACHE)))
+                _WHOIS_CACHE[domain] = dict(info_dict)
             for field in self.FIELDS:
                 raw = info_dict.get(field)
                 value = self._format_value(field, raw)

@@ -7,6 +7,7 @@ VERSION : 2.0.0
 import httpx
 from rich.table import Table
 from core.base_module import BaseModule
+from core.data_loader import load_json_data
 from core.schemas import ModuleResult, Finding, Severity
 
 class MethodScanner(BaseModule):
@@ -54,6 +55,14 @@ class MethodScanner(BaseModule):
 
     async def run(self, scanner) -> ModuleResult:
         result = ModuleResult(module_name=self.name, max_score=self.max_score)
+
+        methods_cfg = await load_json_data("methods.json")
+        if methods_cfg.get("common_methods"):
+            self.COMMON_METHODS = list(methods_cfg["common_methods"])
+        if methods_cfg.get("watch_methods"):
+            self.WATCH_METHODS = list(methods_cfg["watch_methods"])
+        if methods_cfg.get("dangerous_weights"):
+            self.DANGEROUS_WEIGHTS = dict(methods_cfg["dangerous_weights"])
         table = Table(title="HTTP Methods")
         table.add_column("Method", style="cyan")
         table.add_column("Status")
