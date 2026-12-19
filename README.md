@@ -32,19 +32,10 @@ cd OctoRecon
 pip install -r requirements.txt
 ```
 
-### 3. Environment Configuration (API Keys)
-To prevent rate-limiting (429 errors) and unlock deep OSINT scanning (like Shodan), configure your API keys:
+### 3. Configuration (`config.json`)
+To prevent rate-limiting (429 errors) and unlock deep OSINT scanning (like Shodan), configure your settings and API keys in `config.json`:
 
-```powershell
-# Copy the template environment file (Windows)
-Copy-Item example.env .env
-```
-```bash
-# Copy the template environment file (Linux/Mac)
-cp example.env .env
-```
-
-Open `.env` in your text editor and add your free API keys for Shodan, IPInfo, AlienVault, or URLScan if available.
+Open `config.json` in your text editor and customize HTTP timeouts, web host/port, or add your free API keys under `api_keys` (`shodan`, `ipinfo`, `alienvault`, `urlscan`) if available.
 
 ---
 

@@ -8,7 +8,7 @@ set -euo pipefail
 #   ./start.sh                    # Setup venv + launch Web UI on localhost (127.0.0.1:8000)
 #   ./start.sh --network          # Setup venv + launch Web UI on LAN (0.0.0.0:8000)
 #   ./start.sh --port 9000        # Custom port
-#   ./start.sh --setup-only       # Only create virtualenv, install deps, and configure .env
+#   ./start.sh --setup-only       # Only create virtualenv and install dependencies
 #   ./start.sh --cli <args...>    # Run OctoRecon CLI inside the virtualenv
 # ==============================================================================
 
@@ -141,13 +141,7 @@ else
     echo "[OK] Virtualenv dependencies are up to date."
 fi
 
-# 4. Ensure .env exists
-if [[ ! -f ".env" ]] && [[ -f "example.env" ]]; then
-    cp example.env .env
-    echo "[*] Created .env from example.env"
-fi
-
-# 5. Build Svelte frontend if source exists, bun is available, and template is missing
+# 4. Build Svelte frontend if source exists, bun is available, and template is missing
 if [[ "$MODE" == "web" ]] && [[ ! -f "web/templates/index.html" ]] && [[ -d "web/frontend" ]] && command -v bun >/dev/null 2>&1; then
     echo "[*] Building Svelte frontend with Bun..."
     (cd web/frontend && bun install && bun run build)

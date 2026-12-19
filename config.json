@@ -1,0 +1,30 @@
+{
+  "http": {
+    "timeout": 15,
+    "module_timeout": 60,
+    "max_concurrent": 50,
+    "verify_ssl": true,
+    "follow_redirects": true,
+    "user_agent": "OctoRecon-Modern/2.0",
+    "random_user_agent": true,
+    "allow_private_targets": false
+  },
+  "database": {
+    "path": "database/octorecon.db"
+  },
+  "web": {
+    "host": "127.0.0.1",
+    "port": 8000
+  },
+  "api_keys": {
+    "shodan": "",
+    "ipinfo": "",
+    "alienvault": "",
+    "urlscan": ""
+  },
+  "defaults": {
+    "broken_link_timeout": 10,
+    "max_redirects": 10,
+    "max_links": 500
+  }
+}

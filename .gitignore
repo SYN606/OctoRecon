@@ -27,7 +27,6 @@ MANIFEST
 # =========================
 # Virtual Environments
 # =========================
-.env
 .venv
 env/
 venv/
@@ -44,6 +43,7 @@ database/*.db
 database/*.sqlite*
 database/*.db-journal
 *.json
+!config.json
 *.html
 
 # =========================

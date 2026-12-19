@@ -580,7 +580,7 @@ def web(
 def help_guide(
     topic: Optional[str] = typer.Argument(
         None,
-        help="Optional topic: scan, modules, waf, ci, web, env",
+        help="Optional topic: scan, modules, waf, ci, web, config",
     )
 ):
     """
@@ -613,7 +613,7 @@ def help_guide(
                 ("octorecon firewall https://example.com", "Passive WAF/CDN fingerprinting"),
                 ("octorecon firewall https://example.com --active", "Multi-vector XSS/LFI/SQLi + Scanner-UA probe"),
                 ("octorecon scan https://example.com --random-agent", "Rotate realistic browser User-Agent & headers (default)"),
-                ("octorecon scan https://example.com --no-random-agent", "Use static OCTORECON_USER_AGENT from .env"),
+                ("octorecon scan https://example.com --no-random-agent", "Use static http.user_agent from config.json"),
             ],
         ),
         "ci": (
@@ -634,14 +634,14 @@ def help_guide(
                 ("./start.sh --network", "Auto-setup .venv and launch on LAN"),
             ],
         ),
-        "env": (
-            "Environment & API Keys (.env)",
+        "config": (
+            "Configuration & API Keys (config.json)",
             [
-                ("OCTORECON_RANDOM_USER_AGENT=True", "Rotate realistic browser profiles per request"),
-                ("OCTORECON_ALLOW_PRIVATE_TARGETS=False", "SSRF protection on Web Dashboard"),
-                ("OCTORECON_MODULE_TIMEOUT=60", "Per-module execution timeout in seconds"),
-                ("SHODAN_API_KEY / IPINFO_TOKEN", "Optional OSINT keys for Shodan & IPInfo"),
-                ("ALIENVAULT_API_KEY / URLSCAN_API_KEY", "Optional keys to avoid subdomain API rate limits"),
+                ("http.random_user_agent: true", "Rotate realistic browser profiles per request"),
+                ("http.allow_private_targets: false", "SSRF protection on Web Dashboard"),
+                ("http.module_timeout: 60", "Per-module execution timeout in seconds"),
+                ("api_keys.shodan / api_keys.ipinfo", "Optional OSINT keys for Shodan & IPInfo"),
+                ("api_keys.alienvault / api_keys.urlscan", "Optional keys to avoid subdomain API rate limits"),
             ],
         ),
     }

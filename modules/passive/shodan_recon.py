@@ -21,7 +21,7 @@ class ShodanRecon(BaseModule):
         # 1. Check for API Key in the environment
         api_key = getattr(config, "SHODAN_API_KEY", None)
         if not api_key:
-            result.description = "Skipped: No SHODAN_API_KEY found in .env file."
+            result.description = "Skipped: No Shodan API key found in config.json."
             result.score = self.max_score # Don't penalize if skipped
             return result
 
@@ -55,7 +55,7 @@ class ShodanRecon(BaseModule):
             
         # 4. Handle API Errors gracefully (never penalize target for scanner API issues)
         if response.status_code == 401:
-            result.description = "Shodan API authentication failed (check SHODAN_API_KEY in .env)."
+            result.description = "Shodan API authentication failed (check api_keys.shodan in config.json)."
             result.score = self.max_score
             return result
         elif response.status_code == 404:
