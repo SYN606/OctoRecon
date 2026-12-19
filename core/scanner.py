@@ -1,16 +1,17 @@
 import asyncio
 import json
+import re
 from datetime import datetime
 from urllib.parse import urlparse
 import socket
 from typing import Any, Callable, Dict, List, Optional
 from rich.console import Console
 
-from core.http_client import HTTPClient
+from core.http_client import HTTPClient, is_private_or_reserved_ip
 from core.schemas import FinalReport, ModuleResult
 from core.module_loader import load_modules
 from core.base_module import BaseModule
-from config import REPORT_DIR
+from config import REPORT_DIR, MODULE_TIMEOUT
 import database
 
 import io
@@ -34,6 +35,8 @@ class Scanner:
         selected_modules: Optional[List[str]] = None,
         quiet: bool = False,
         active_mode: bool = False,
+        block_private_ips: bool = False,
+        random_agent: Optional[bool] = None,
         on_progress: Optional[Callable[[Dict[str, Any]], Any]] = None
     ):
         self.quiet = quiet
@@ -46,14 +49,17 @@ class Scanner:
         self.target = target.strip() if target else ""
         self.selected_modules = selected_modules
         self.active_mode = active_mode
+        self.block_private_ips = block_private_ips
+        self.random_agent = random_agent
         self.on_progress = on_progress
         self.shared_cache: Dict[str, Any] = {}
-        self.client = HTTPClient()
+        self.client = HTTPClient(random_agent=random_agent)
         self.report = FinalReport(target=self.target)
         self.modules = load_modules()
         self.started_at = None
         self.finished_at = None
         self.scan_id = None
+        self.last_error: Optional[str] = None
 
     async def connect(self) -> bool:
         self.started_at = datetime.now()
@@ -72,10 +78,21 @@ class Scanner:
         last_error = None
         for candidate in candidates:
             parsed = urlparse(candidate)
-            hostname = parsed.hostname or "Unknown"
+            if parsed.scheme not in ("http", "https") or not parsed.hostname:
+                last_error = ValueError(f"Unsupported or invalid target URL: {candidate}")
+                continue
+            hostname = parsed.hostname
             
             # Non-blocking async DNS resolution
             server_ip = await async_resolve_ip(hostname)
+
+            if self.block_private_ips:
+                if is_private_or_reserved_ip(hostname) or (server_ip != "N/A" and is_private_or_reserved_ip(server_ip)):
+                    self.last_error = f"Target '{hostname}' resolves to a private or reserved IP ({server_ip}), which is blocked."
+                    if not self.quiet:
+                        self.console.print(f"[red][X] {self.last_error}[/red]")
+                    await self.client.close()
+                    return False
 
             if not self.quiet:
                 self.console.print(f"[cyan][*][/cyan] Connecting to [bold]{candidate}[/bold]...")
@@ -85,6 +102,14 @@ class Scanner:
 
             try:
                 self.response = await self.client.get(candidate)
+                if self.block_private_ips and self.response.url and self.response.url.host:
+                    final_ip = await async_resolve_ip(self.response.url.host)
+                    if is_private_or_reserved_ip(self.response.url.host) or (final_ip != "N/A" and is_private_or_reserved_ip(final_ip)):
+                        self.last_error = f"Redirect target '{self.response.url.host}' resolves to a private or reserved IP, which is blocked."
+                        if not self.quiet:
+                            self.console.print(f"[red][X] {self.last_error}[/red]")
+                        await self.client.close()
+                        return False
                 self.target = candidate
                 self.report.target = candidate
                 # Populate shared cache with the baseline response
@@ -108,6 +133,8 @@ class Scanner:
 
         if not self.quiet:
             self.console.print(f"[red][X] Connection Error : {last_error}[/red]")
+        self.last_error = str(last_error)
+        await self.client.close()
         return False
 
     async def run_modules(self):
@@ -129,8 +156,20 @@ class Scanner:
             def _matches(mod):
                 names = [mod.name, getattr(mod, "slug", ""), getattr(mod, "category", "")]
                 names.extend(getattr(mod, "aliases", []))
-                norm_names = [_normalize(n) for n in names if n]
-                return any(t in norm_names or any(t == nn or t in nn for nn in norm_names) for t in targets)
+                exact_keys = set()
+                for n in names:
+                    if not n:
+                        continue
+                    exact_keys.add(_normalize(n))
+                    for tok in re.split(r"[^a-z0-9]+", n.lower()):
+                        if tok:
+                            exact_keys.add(tok)
+                # Explicit compatibility aliases for CLI short names
+                if _normalize(mod.name) == "technology":
+                    exact_keys.add("tech")
+                if _normalize(mod.name) == "httpmethods":
+                    exact_keys.add("methods")
+                return any(t in exact_keys for t in targets)
 
             to_run = [m for m in self.modules if _matches(m)]
 
@@ -195,13 +234,32 @@ class Scanner:
                     self.console.print(f"[yellow]  [!] {name}[/yellow] returned no data.")
 
     async def _safe_run(self, module: BaseModule) -> ModuleResult | None:
-        """Wrapper to catch individual module crashes."""
+        """Wrapper to catch individual module crashes and enforce per-module timeout."""
         try:
-            return await module.run(self)
+            mod_timeout = getattr(module, "module_timeout", MODULE_TIMEOUT)
+            return await asyncio.wait_for(module.run(self), timeout=mod_timeout)
+        except asyncio.TimeoutError:
+            if not self.quiet:
+                self.console.print(f"[yellow][!] Module {module.name} timed out after {getattr(module, 'module_timeout', MODULE_TIMEOUT)}s[/yellow]")
+            return ModuleResult(
+                module_name=module.name,
+                category=module.category,
+                score=0,
+                max_score=module.max_score,
+                crashed=True,
+                description=f"Timed out after {getattr(module, 'module_timeout', MODULE_TIMEOUT)}s",
+            )
         except Exception as e:
             if not self.quiet:
                 self.console.print(f"[red][!] Module {module.name} crashed: {e}[/red]")
-            return ModuleResult(module_name=module.name, score=0, max_score=module.max_score, description=f"Crashed: {e}")
+            return ModuleResult(
+                module_name=module.name,
+                category=module.category,
+                score=0,
+                max_score=module.max_score,
+                crashed=True,
+                description=f"Crashed: {e}",
+            )
 
     async def finish(self):
         self.finished_at = datetime.now()

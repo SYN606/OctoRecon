@@ -4,6 +4,7 @@ Generates professional CSV and PDF intelligence reports.
 """
 
 import csv
+import html
 import io
 from pathlib import Path
 from typing import Any, Dict, List, Union
@@ -18,12 +19,35 @@ def export_to_csv(report_data: Dict[str, Any], output_path: Union[str, Path] = N
     writer.writerow(["Target", report_data.get("target", "Unknown")])
     writer.writerow(["Grade", report_data.get("grade", "N/A")])
     writer.writerow(["Total Score", f"{report_data.get('total_score', 0)}/{report_data.get('max_potential_score', 0)}"])
+    if report_data.get("audit_coverage"):
+        writer.writerow(["Audit Coverage", report_data.get("audit_coverage")])
+    if report_data.get("grading_notes"):
+        writer.writerow(["Grading Notes", report_data.get("grading_notes")])
     writer.writerow(["Scan Time", report_data.get("scan_time", "")])
+    writer.writerow([])
+
+    modules = report_data.get("modules", {})
+
+    # Security Findings Summary
+    writer.writerow(["SECURITY FINDINGS"])
+    writer.writerow(["Module", "Severity", "Title", "Description", "Remediation"])
+    has_findings = False
+    for mod_name, mod in modules.items():
+        for f in mod.get("findings", []) or []:
+            has_findings = True
+            writer.writerow([
+                mod_name,
+                f.get("severity", "INFO"),
+                f.get("title", ""),
+                f.get("description", ""),
+                f.get("remediation", ""),
+            ])
+    if not has_findings:
+        writer.writerow(["-", "INFO", "No structured findings recorded", "-", "-"])
     writer.writerow([])
     
     # Module Results
     writer.writerow(["Module", "Property / Column", "Value / Finding", "Score", "Description"])
-    modules = report_data.get("modules", {})
     for mod_name, mod in modules.items():
         score_str = f"{mod.get('score', 0)}/{mod.get('max_score', 0)}"
         desc = mod.get("description", "")
@@ -172,8 +196,23 @@ def export_to_pdf(report_data: Dict[str, Any], output_path: Union[str, Path]) ->
         story.append(mh_table)
         
         if desc:
-            story.append(Paragraph(f"<i>{desc}</i>", body_style))
+            story.append(Paragraph(f"<i>{html.escape(str(desc))}</i>", body_style))
             story.append(Spacer(1, 3))
+
+        findings = mod.get("findings", []) or []
+        for f in findings[:10]:
+            sev = html.escape(str(f.get("severity", "INFO")))
+            title = html.escape(str(f.get("title", "")))
+            fdesc = html.escape(str(f.get("description", "")))
+            rem = html.escape(str(f.get("remediation", "")))
+            line = f"<b>[{sev}] {title}</b>"
+            if fdesc:
+                line += f": {fdesc}"
+            if rem:
+                line += f" <i>(Fix: {rem})</i>"
+            story.append(Paragraph(line, table_cell_style))
+        if findings:
+            story.append(Spacer(1, 4))
             
         rows = mod.get("data", [])
         if rows:
@@ -183,11 +222,11 @@ def export_to_pdf(report_data: Dict[str, Any], output_path: Union[str, Path]) ->
             first_row = rows[0]
             if isinstance(first_row, dict):
                 cols = list(first_row.keys())[:4]  # limit to 4 cols for PDF width
-                header_row = [Paragraph(f"<b>{c}</b>", table_cell_style) for c in cols]
+                header_row = [Paragraph(f"<b>{html.escape(str(c))}</b>", table_cell_style) for c in cols]
                 table_rows.append(header_row)
                 
                 for r in rows[:15]:  # limit top 15 findings per module to keep PDF crisp
-                    row_cells = [Paragraph(str(r.get(c, "-")), table_cell_style) for c in cols]
+                    row_cells = [Paragraph(html.escape(str(r.get(c, "-"))), table_cell_style) for c in cols]
                     table_rows.append(row_cells)
             
             if table_rows:

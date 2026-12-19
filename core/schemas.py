@@ -16,6 +16,7 @@ class Finding(BaseModel):
     title: str
     severity: Severity = Severity.INFO
     description: str = ""
+    remediation: str = ""
 
 
 class ModuleResult(BaseModel):
@@ -24,6 +25,7 @@ class ModuleResult(BaseModel):
     score: int = Field(default=0, ge=0, le=100)
     max_score: int = 20
     description: str = ""
+    crashed: bool = False
     findings: List[Finding] = Field(default_factory=list)
     data: List[Any] = Field(default_factory=list)
 
@@ -59,6 +61,7 @@ class FinalReport(BaseModel):
     total_score: int = 0
     max_potential_score: int = 0
     grade: str = "N/A"
+    audit_coverage: str = ""
     grading_notes: str = ""
     modules: Dict[str, ModuleResult] = Field(default_factory=dict)
     infrastructure_graph: Dict[str, Any] = Field(default_factory=dict)
@@ -110,6 +113,7 @@ class FinalReport(BaseModel):
         }
 
         audit_modules_run = [m for name, m in self.modules.items() if name in AUDIT_MODULES]
+        self.audit_coverage = f"{len(audit_modules_run)}/{len(AUDIT_MODULES)}"
 
         if not audit_modules_run:
             # Only recon/inventory modules (e.g. subdomains, whois, wayback) were executed
@@ -181,7 +185,18 @@ class FinalReport(BaseModel):
             bonus += 5  # Verified active WAF protection
 
         dns_mod = self.modules.get("DNS")
-        if dns_mod and any("DNSSEC Validated" in str(row) for row in dns_mod.data):
+        if dns_mod and (
+            any(
+                "dnssec" in f.title.lower()
+                and any(tok in f.title.lower() for tok in ("signed", "validated", "enabled"))
+                for f in dns_mod.findings
+            )
+            or any(
+                "DNSSEC Validated" in str(row)
+                or ("DNSSEC Status" in str(row) and "Signed & Enabled" in str(row))
+                for row in dns_mod.data
+            )
+        ):
             bonus += 3  # Cryptographic DNSSEC assurance
 
         base_score = min(100, max(0, base_score + bonus))
@@ -218,5 +233,12 @@ class FinalReport(BaseModel):
 
         if bonus > 0 and critical_count == 0:
             notes.append(f"+{bonus} defense-in-depth posture bonus applied.")
+
+        crashed_audits = [name for name, m in self.modules.items() if name in AUDIT_MODULES and m.crashed]
+        if crashed_audits:
+            notes.append(f"Incomplete audit: {', '.join(crashed_audits)} failed to complete.")
+
+        if len(audit_modules_run) < 3:
+            notes.append(f"Partial audit coverage ({self.audit_coverage} security modules).")
 
         self.grading_notes = " | ".join(notes) if notes else "All security posture checks passed cleanly."

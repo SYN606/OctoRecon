@@ -55,6 +55,10 @@ database/*.db-journal
 *.swo
 *~
 .DS_Store
+node_modules/
+web/frontend/
+!web/templates/index.html
+!web/templates/assets/
 
 # =========================
 # Tooling

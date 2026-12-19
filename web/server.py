@@ -1,26 +1,37 @@
-from fastapi import FastAPI, HTTPException, Response, BackgroundTasks
+from fastapi import FastAPI, HTTPException, Response
 from fastapi.responses import HTMLResponse, StreamingResponse
+from fastapi.staticfiles import StaticFiles
 from pydantic import BaseModel
 import os
 import io
 import json
+import uuid
 import asyncio
 from typing import List, Optional, Dict, Any
 
 from core.scanner import Scanner
 from core.module_loader import load_modules
 from core.exporter import export_to_csv, export_to_pdf
+from config import ALLOW_PRIVATE_TARGETS
 import database
 
 app = FastAPI(title="OctoRecon Web Dashboard")
 
-# In-memory progress tracker for live scans
+WEB_DIR = os.path.dirname(__file__)
+TEMPLATES_DIR = os.path.join(WEB_DIR, "templates")
+TEMPLATES_ASSETS_DIR = os.path.join(TEMPLATES_DIR, "assets")
+if os.path.isdir(TEMPLATES_ASSETS_DIR):
+    app.mount("/assets", StaticFiles(directory=TEMPLATES_ASSETS_DIR), name="assets")
+
+# In-memory progress and job tracker for live scans (keyed by job_id)
 active_scans_progress: Dict[str, Dict[str, Any]] = {}
+scan_jobs: Dict[str, Dict[str, Any]] = {}
 
 class ScanRequest(BaseModel):
     target: str
     modules: Optional[List[str]] = None
     active_mode: bool = False
+    random_agent: bool = True
 
 @app.on_event("startup")
 async def startup_event():
@@ -28,8 +39,8 @@ async def startup_event():
 
 @app.get("/", response_class=HTMLResponse)
 async def index():
-    """Serves the main web dashboard."""
-    html_path = os.path.join(os.path.dirname(__file__), "templates", "index.html")
+    """Serves the built frontend from web/templates/index.html."""
+    html_path = os.path.join(TEMPLATES_DIR, "index.html")
     with open(html_path, "r", encoding="utf-8") as f:
         return f.read()
 
@@ -97,43 +108,124 @@ async def export_scan_pdf(scan_id: int):
         headers={"Content-Disposition": f"attachment; filename=octorecon_{target_clean}_{scan_id}.pdf"}
     )
 
-@app.post("/api/scan")
-async def start_scan(request: ScanRequest):
-    """Executes the OctoRecon scanner and returns the JSON report with database indexing."""
+def _prune_old_jobs():
+    """Keep at most 50 completed/failed jobs in memory."""
+    finished = [jid for jid, job in scan_jobs.items() if job.get("status") in ("completed", "failed")]
+    for jid in finished[:-50]:
+        scan_jobs.pop(jid, None)
+
+
+async def _execute_scan_job(job_id: str, request: ScanRequest) -> Dict[str, Any]:
     target_clean = request.target.strip()
-    scan_key = target_clean
-    active_scans_progress[scan_key] = {"percent": 0, "status": "Connecting...", "module": ""}
+    active_scans_progress[job_id] = {
+        "target": target_clean,
+        "percent": 0,
+        "status": "Connecting...",
+        "module": "",
+    }
+    scan_jobs[job_id] = {
+        "job_id": job_id,
+        "target": target_clean,
+        "status": "running",
+        "percent": 0,
+        "module": "",
+        "message": "Connecting...",
+        "report": None,
+        "error": None,
+    }
 
     def progress_callback(prog_data):
-        active_scans_progress[scan_key] = {
+        state = {
+            "target": target_clean,
             "percent": prog_data.get("percent", 0),
             "module": prog_data.get("module", ""),
-            "status": f"Scanned {prog_data.get('completed', 0)}/{prog_data.get('total', 0)} modules"
+            "status": f"Scanned {prog_data.get('completed', 0)}/{prog_data.get('total', 0)} modules",
         }
+        active_scans_progress[job_id] = state
+        if job_id in scan_jobs:
+            scan_jobs[job_id]["percent"] = state["percent"]
+            scan_jobs[job_id]["module"] = state["module"]
+            scan_jobs[job_id]["message"] = state["status"]
 
     scanner = Scanner(
         target=target_clean,
         selected_modules=request.modules,
         quiet=True,
         active_mode=request.active_mode,
-        on_progress=progress_callback
+        block_private_ips=not ALLOW_PRIVATE_TARGETS,
+        random_agent=request.random_agent,
+        on_progress=progress_callback,
     )
 
-    connected = await scanner.connect()
-    if not connected:
-        active_scans_progress.pop(scan_key, None)
-        raise HTTPException(
-            status_code=400,
-            detail=f"Failed to connect to '{request.target}'. Please check if the host is valid and reachable."
-        )
+    try:
+        connected = await scanner.connect()
+        if not connected:
+            err_msg = scanner.last_error or (
+                f"Failed to connect to '{request.target}'. Please check if the host is valid and reachable."
+            )
+            scan_jobs[job_id]["status"] = "failed"
+            scan_jobs[job_id]["error"] = err_msg
+            raise HTTPException(status_code=400, detail=err_msg)
 
-    await scanner.run_modules()
-    await scanner.finish()
-    active_scans_progress.pop(scan_key, None)
+        await scanner.run_modules()
+        await scanner.finish()
 
-    report_dict = scanner.report.model_dump()
-    report_dict["scan_id"] = scanner.scan_id
-    return report_dict
+        report_dict = scanner.report.model_dump()
+        report_dict["scan_id"] = scanner.scan_id
+        scan_jobs[job_id]["status"] = "completed"
+        scan_jobs[job_id]["percent"] = 100
+        scan_jobs[job_id]["report"] = report_dict
+        return report_dict
+    except HTTPException:
+        raise
+    except Exception as e:
+        scan_jobs[job_id]["status"] = "failed"
+        scan_jobs[job_id]["error"] = str(e)
+        raise
+    finally:
+        active_scans_progress.pop(job_id, None)
+        _prune_old_jobs()
+
+
+@app.post("/api/scan")
+async def start_scan(request: ScanRequest):
+    """Executes the OctoRecon scanner synchronously and returns the JSON report."""
+    job_id = str(uuid.uuid4())
+    return await _execute_scan_job(job_id, request)
+
+
+@app.post("/api/scan/start")
+async def start_scan_async(request: ScanRequest):
+    """Starts an asynchronous background scan and returns a job_id immediately."""
+    job_id = str(uuid.uuid4())
+
+    async def _runner():
+        try:
+            await _execute_scan_job(job_id, request)
+        except Exception:
+            pass
+
+    scan_jobs[job_id] = {
+        "job_id": job_id,
+        "target": request.target.strip(),
+        "status": "running",
+        "percent": 0,
+        "module": "",
+        "message": "Queued...",
+        "report": None,
+        "error": None,
+    }
+    asyncio.create_task(_runner())
+    return {"job_id": job_id, "status": "running"}
+
+
+@app.get("/api/scan/jobs/{job_id}")
+async def get_scan_job(job_id: str):
+    """Returns the status and completed report (if ready) for an async scan job."""
+    job = scan_jobs.get(job_id)
+    if not job:
+        raise HTTPException(status_code=404, detail="Scan job not found")
+    return job
 
 @app.get("/api/scan/progress")
 async def scan_progress_stream():

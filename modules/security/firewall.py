@@ -4,12 +4,14 @@ Author: SYN606
 Version: 2.0.0
 """
 
+import asyncio
 import re
 from urllib.parse import urljoin
 from typing import TYPE_CHECKING, Dict, List, Optional, Tuple
 
 from core.base_module import BaseModule
 from core.schemas import ModuleResult, Finding, Severity
+from core.user_agents import get_random_browser_headers
 
 if TYPE_CHECKING:
     from core.scanner import Scanner
@@ -112,44 +114,150 @@ class FirewallDetection(BaseModule):
             "cookies": [],
             "body": ["access denied - palo alto networks", "has been blocked in accordance with company policy"],
         },
+        "Google Cloud Armor": {
+            "headers": ["via"],
+            "server": ["google frontend", "gws"],
+            "cookies": [],
+            "body": ["your client does not have permission to get url", "error 403 (forbidden)!!1"],
+        },
+        "Vercel Firewall": {
+            "headers": ["x-vercel-id", "x-vercel-cache"],
+            "server": ["vercel"],
+            "cookies": [],
+            "body": ["vercel security checkpoint", "403: forbidden"],
+        },
+        "Netlify Edge": {
+            "headers": ["x-nf-request-id"],
+            "server": ["netlify"],
+            "cookies": [],
+            "body": [],
+        },
+        "BunnyCDN": {
+            "headers": ["cdn-pullzone", "cdn-requestid", "cdn-cache"],
+            "server": ["bunnycdn"],
+            "cookies": [],
+            "body": [],
+        },
+        "DDoS-Guard": {
+            "headers": [],
+            "server": ["ddos-guard"],
+            "cookies": ["__ddg1_", "__ddg2_", "__ddgid_"],
+            "body": ["ddos-guard"],
+        },
+        "DataDome": {
+            "headers": ["x-datadome", "x-dd-b", "x-dd-type"],
+            "server": ["datadome"],
+            "cookies": ["datadome"],
+            "body": ["geo.captcha-delivery.com", "datadome"],
+        },
+        "PerimeterX / HUMAN": {
+            "headers": ["x-px"],
+            "server": [],
+            "cookies": ["_px", "_px2", "_px3", "_pxhd"],
+            "body": ["access to this page has been denied", "perimeterx"],
+        },
+        "Wallarm": {
+            "headers": ["x-wallarm-waf"],
+            "server": ["nginx-wallarm"],
+            "cookies": [],
+            "body": [],
+        },
+        "Radware AppWall": {
+            "headers": ["x-sl-compstate"],
+            "server": [],
+            "cookies": [],
+            "body": ["unauthorized activity has been detected", "radware"],
+        },
     }
+
+    BLOCK_STATUS_CODES = {403, 406, 429, 501, 999}
 
     async def run(self, scanner: 'Scanner') -> ModuleResult:
         result = ModuleResult(module_name=self.name, max_score=self.max_score)
         
         detected_wafs: Dict[str, List[str]] = {}
+        active_probes_summary: List[str] = []
+        ua_filtering_detected = False
+        baseline_status = getattr(scanner.response, "status_code", None) if scanner.response else None
         
         # 1. Passive Analysis of Initial Response
         if scanner.response:
             self._analyze_response(scanner.response, detected_wafs, "Passive Baseline Response")
 
-        # 2. Active Probe (Only if active_mode is enabled on scanner)
+        # 2. Active Probe with Rotated Realistic Browser User-Agents (Only if active_mode is enabled)
         if getattr(scanner, "active_mode", False):
-            try:
-                probe_url = urljoin(scanner.target, "/?octorecon_waf_probe=<script>alert(1)</script>&x=../etc/passwd")
-                probe_response = await scanner.client.get(probe_url)
-                
-                # Check if server blocked the probe (403 Forbidden, 406 Not Acceptable, 501, 999)
-                if probe_response.status_code in [403, 406, 429, 501, 999]:
-                    self._analyze_response(probe_response, detected_wafs, f"Active Trigger Probe (HTTP {probe_response.status_code})")
-                    
-                    # If status is blocked but no specific vendor name found, note generic block
+            profile_1 = get_random_browser_headers()
+            profile_2 = get_random_browser_headers(exclude_ua=profile_1["User-Agent"])
+
+            probes = [
+                ("XSS/LFI Probe", "/?octorecon_waf_probe=<script>alert(1)</script>&x=../../etc/passwd", profile_1),
+                ("SQLi/CMDi Probe", "/?id=1' UNION SELECT 1,2,3--&cmd=;cat /etc/passwd", profile_2),
+                ("Scanner-UA Probe", "/", {"User-Agent": "OctoRecon-Scanner-Probe/2.0", "Accept": "*/*"}),
+            ]
+
+            async def _send_probe(label: str, path: str, headers: Dict[str, str]):
+                try:
+                    probe_url = urljoin(scanner.target, path)
+                    resp = await scanner.client.get(probe_url, headers=headers)
+                    return label, headers.get("User-Agent", ""), resp
+                except Exception:
+                    return label, headers.get("User-Agent", ""), None
+
+            probe_results = await asyncio.gather(*(_send_probe(lbl, p, hdrs) for lbl, p, hdrs in probes))
+
+            for label, ua_used, probe_response in probe_results:
+                if probe_response is None:
+                    continue
+
+                ua_short = ua_used[:42] + ("..." if len(ua_used) > 42 else "")
+                active_probes_summary.append(f"{label} -> HTTP {probe_response.status_code} (UA: {ua_short})")
+
+                if label == "Scanner-UA Probe":
+                    if (
+                        probe_response.status_code in self.BLOCK_STATUS_CODES
+                        and baseline_status is not None
+                        and baseline_status < 400
+                    ):
+                        ua_filtering_detected = True
+                        self._analyze_response(
+                            probe_response,
+                            detected_wafs,
+                            f"Bot/UA Filter Probe (HTTP {probe_response.status_code})",
+                        )
+                        if not detected_wafs:
+                            detected_wafs["Generic WAF / Bot Filter"] = [
+                                f"Blocked scanner User-Agent with HTTP {probe_response.status_code} while allowing browser User-Agent ({baseline_status})"
+                            ]
+                    continue
+
+                if probe_response.status_code in self.BLOCK_STATUS_CODES:
+                    self._analyze_response(
+                        probe_response,
+                        detected_wafs,
+                        f"{label} (HTTP {probe_response.status_code}, Rotated Browser UA)",
+                    )
                     if not detected_wafs:
-                        detected_wafs["Generic WAF / Filter"] = [f"Blocked malicious payload with HTTP {probe_response.status_code}"]
-            except Exception:
-                # Active probe failure is ignored gracefully
-                pass
+                        detected_wafs["Generic WAF / Filter"] = [
+                            f"{label} blocked with HTTP {probe_response.status_code} under realistic browser UA"
+                        ]
 
         # 3. Format Results
         if detected_wafs:
             result.score = self.max_score  # Having a WAF is strong security posture
             waf_names = list(detected_wafs.keys())
             primary_waf = waf_names[0]
+            total_signals = sum(len(v) for v in detected_wafs.values())
+            confidence = "High" if total_signals >= 2 else "Medium"
             
-            result.description = f"Active protection detected! Target is shielded by {', '.join(waf_names)}."
+            result.description = f"Active protection detected! Target is shielded by {', '.join(waf_names)} (Confidence: {confidence})."
             
             result.data.append({"Property": "Protection Status", "Value": "Protected (WAF Detected)"})
             result.data.append({"Property": "Identified WAF", "Value": ", ".join(waf_names)})
+            result.data.append({"Property": "Confidence", "Value": confidence})
+            if ua_filtering_detected:
+                result.data.append({"Property": "Bot / UA Filtering", "Value": "Active (Scanner User-Agent blocked)"})
+            if active_probes_summary:
+                result.data.append({"Property": "Active Probes", "Value": " | ".join(active_probes_summary)})
             
             for waf, evidences in detected_wafs.items():
                 for evidence in evidences:
@@ -158,32 +266,48 @@ class FirewallDetection(BaseModule):
             result.findings.append(Finding(
                 title=f"WAF Protection Active: {primary_waf}",
                 severity=Severity.INFO,
-                description=f"Target traffic is filtered by {', '.join(waf_names)}."
+                description=f"Target traffic is filtered by {', '.join(waf_names)} ({total_signals} signature(s) matched).",
             ))
         else:
             result.score = 15  # Defense-in-depth consideration (does not trigger critical failure)
             result.description = "No commercial Web Application Firewall (WAF) or cloud proxy detected."
             result.data.append({"Property": "Protection Status", "Value": "No Edge WAF Detected"})
+            if active_probes_summary:
+                result.data.append({"Property": "Active Probes", "Value": " | ".join(active_probes_summary)})
             result.data.append({"Property": "Recommendation", "Value": "Deploy a Cloud WAF (e.g. Cloudflare, AWS WAF, Fastly) for edge DDoS mitigation and automated exploit filtering."})
 
             result.findings.append(Finding(
                 title="No Commercial Edge WAF Detected",
                 severity=Severity.LOW,
-                description="No cloud WAF or proxy was detected. An edge WAF adds defense-in-depth against volumetric DDoS and automated exploits."
+                description="No cloud WAF or proxy was detected. An edge WAF adds defense-in-depth against volumetric DDoS and automated exploits.",
+                remediation="Place the application behind a managed WAF/CDN (such as Cloudflare, AWS WAF, or Fastly) with OWASP Core Rule Set enabled.",
             ))
 
         return result
 
     def _analyze_response(self, response, detected_wafs: Dict[str, List[str]], context: str):
-        headers_lower = {k.lower(): v.lower() for k, v in response.headers.items()}
+        headers_lower = {k.lower(): str(v).lower() for k, v in response.headers.items()}
         server_header = headers_lower.get("server", "")
-        cookies_header = headers_lower.get("set-cookie", "")
+
+        # Collect all Set-Cookie headers rather than only the last one
+        if hasattr(response.headers, "get_list"):
+            cookies_list = response.headers.get_list("set-cookie")
+            cookies_header = "; ".join(cookies_list).lower()
+        else:
+            cookies_header = headers_lower.get("set-cookie", "")
+
         body_sample = response.text[:15000].lower() if hasattr(response, "text") and response.text else ""
+
+        # Challenge / Mitigated header detection
+        if headers_lower.get("cf-mitigated") == "challenge":
+            detected_wafs.setdefault("Cloudflare", []).append(f"Challenge Header: 'cf-mitigated: challenge' in {context}")
 
         for waf_name, sigs in self.WAF_SIGNATURES.items():
             # Check Headers
             for h in sigs.get("headers", []):
                 if h in headers_lower:
+                    if waf_name == "Google Cloud Armor" and h == "via" and "google" not in headers_lower[h]:
+                        continue
                     detected_wafs.setdefault(waf_name, []).append(f"Header: '{h}' in {context}")
 
             # Check Server Header

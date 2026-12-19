@@ -47,18 +47,6 @@ class Module(BaseModule):
     # trigger rate limiting on free/anonymous API tiers.
     SOURCE_START_DELAY = 1.0
 
-    USER_AGENTS = (
-        "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 "
-        "(KHTML, like Gecko) Chrome/125.0.0.0 Safari/537.36",
-        "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) "
-        "AppleWebKit/605.1.15 (KHTML, like Gecko) Version/17.4 Safari/605.1.15",
-        "Mozilla/5.0 (X11; Linux x86_64; rv:127.0) Gecko/20100101 Firefox/127.0",
-        "Mozilla/5.0 (Windows NT 10.0; Win64; x64; rv:127.0) "
-        "Gecko/20100101 Firefox/127.0",
-        "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 "
-        "(KHTML, like Gecko) Edg/125.0.0.0 Safari/537.36",
-    )
-
     # Statuses that should be shown to the user as a clean, generic
     # label instead of a raw exception string / HTTP code. Keeping
     # the underlying detail out of the report table (it still gets
@@ -147,9 +135,9 @@ class Module(BaseModule):
 
     def _headers(self):
         """Fresh header set with a randomly chosen User-Agent."""
-
+        from core.user_agents import get_random_user_agent
         return {
-            "User-Agent": random.choice(self.USER_AGENTS),
+            "User-Agent": get_random_user_agent(),
         }
 
     def add_result(self, hostname, source):

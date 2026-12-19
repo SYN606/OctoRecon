@@ -1,12 +1,31 @@
 import httpx
 import asyncio
-from typing import Any, Optional
-from config import TIMEOUT, USER_AGENT, FOLLOW_REDIRECTS, VERIFY_SSL, MAX_CONCURRENT
+import ipaddress
+from typing import Any, Dict, Optional
+from config import TIMEOUT, USER_AGENT, RANDOM_USER_AGENT, FOLLOW_REDIRECTS, VERIFY_SSL, MAX_CONCURRENT
+from core.user_agents import get_random_browser_headers
+
+
+def is_private_or_reserved_ip(ip_str: str) -> bool:
+    """Returns True if the IP is loopback, private, link-local, multicast, or reserved (SSRF protection)."""
+    try:
+        ip_obj = ipaddress.ip_address(ip_str)
+        return (
+            ip_obj.is_private
+            or ip_obj.is_loopback
+            or ip_obj.is_link_local
+            or ip_obj.is_multicast
+            or ip_obj.is_reserved
+            or ip_obj.is_unspecified
+        )
+    except ValueError:
+        return False
 
 class HTTPClient:
-    def __init__(self, max_concurrent: Optional[int] = None):
+    def __init__(self, max_concurrent: Optional[int] = None, random_agent: Optional[bool] = None):
         # Use a Semaphore to prevent socket exhaustion when running modules concurrently
         concurrency = max_concurrent or MAX_CONCURRENT
+        self.random_agent = RANDOM_USER_AGENT if random_agent is None else random_agent
         self.semaphore = asyncio.Semaphore(concurrency)
         limits = httpx.Limits(max_keepalive_connections=50, max_connections=200, keepalive_expiry=30.0)
         self.client = httpx.AsyncClient(
@@ -17,25 +36,38 @@ class HTTPClient:
             limits=limits
         )
 
+    def _prepare_kwargs(self, kwargs: Dict[str, Any]) -> Dict[str, Any]:
+        """Injects a rotated browser header profile when random_agent is active and no explicit User-Agent was provided."""
+        if not self.random_agent:
+            return kwargs
+        updated = dict(kwargs)
+        caller_headers = dict(updated.get("headers") or {})
+        has_explicit_ua = any(k.lower() == "user-agent" for k in caller_headers)
+        if not has_explicit_ua:
+            merged = get_random_browser_headers()
+            merged.update(caller_headers)
+            updated["headers"] = merged
+        return updated
+
     async def get(self, url: str, **kwargs: Any) -> httpx.Response:
         async with self.semaphore:
-            return await self.client.get(url, **kwargs)
+            return await self.client.get(url, **self._prepare_kwargs(kwargs))
     
     async def head(self, url: str, **kwargs: Any) -> httpx.Response:
         async with self.semaphore:
-            return await self.client.head(url, **kwargs)
+            return await self.client.head(url, **self._prepare_kwargs(kwargs))
 
     async def post(self, url: str, **kwargs: Any) -> httpx.Response:
         async with self.semaphore:
-            return await self.client.post(url, **kwargs)
+            return await self.client.post(url, **self._prepare_kwargs(kwargs))
 
     async def options(self, url: str, **kwargs: Any) -> httpx.Response:
         async with self.semaphore:
-            return await self.client.options(url, **kwargs)
+            return await self.client.options(url, **self._prepare_kwargs(kwargs))
             
     async def request(self, method: str, url: str, **kwargs: Any) -> httpx.Response:
         async with self.semaphore:
-            return await self.client.request(method, url, **kwargs)
+            return await self.client.request(method, url, **self._prepare_kwargs(kwargs))
 
     async def close(self):
         await self.client.aclose()
