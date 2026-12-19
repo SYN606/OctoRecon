@@ -9,6 +9,7 @@ set -euo pipefail
 #   ./start.sh --network          # Setup venv + launch Web UI on LAN (0.0.0.0:8000)
 #   ./start.sh --port 9000        # Custom port
 #   ./start.sh --setup-only       # Only create virtualenv and install dependencies
+#   ./start.sh --test             # Run offline unit tests inside the virtualenv
 #   ./start.sh --cli <args...>    # Run OctoRecon CLI inside the virtualenv
 # ==============================================================================
 
@@ -16,8 +17,8 @@ SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 cd "$SCRIPT_DIR"
 
 VENV_DIR="${VENV_DIR:-.venv}"
-HOST="127.0.0.1"
-PORT="${OCTORECON_PORT:-8000}"
+HOST=""
+PORT=""
 MODE="web"
 REINSTALL=false
 CLI_ARGS=()
@@ -30,9 +31,10 @@ Options:
   -l, --localhost     Bind web server to 127.0.0.1 (default)
   -n, --network       Bind web server to 0.0.0.0 (accessible on LAN / network)
   -H, --host <ip>     Bind web server to a specific host IP
-  -p, --port <port>   Port to listen on (default: 8000)
+  -p, --port <port>   Port to listen on (default: from config.json or 8000)
       --reinstall     Force reinstall of Python dependencies
       --setup-only    Create virtualenv, install dependencies, and exit
+      --test          Run offline unit test suite and exit
       --cli ...       Pass remaining arguments to octorecon.py CLI
   -h, --help          Show this help message
 EOF
@@ -62,6 +64,10 @@ while [[ $# -gt 0 ]]; do
             ;;
         --setup-only)
             MODE="setup"
+            shift
+            ;;
+        --test)
+            MODE="test"
             shift
             ;;
         --cli)
@@ -152,12 +158,23 @@ if [[ "$MODE" == "setup" ]]; then
     exit 0
 fi
 
+if [[ "$MODE" == "test" ]]; then
+    exec "$VENV_PY" tests/test_offline_unit.py
+fi
+
 if [[ "$MODE" == "cli" ]]; then
     exec "$VENV_PY" octorecon.py "${CLI_ARGS[@]}"
 fi
 
-# 5. Launch Web Dashboard
-echo "[*] Starting OctoRecon Web Dashboard ($HOST:$PORT)..."
+# 5. Resolve host/port from config.json when not explicitly overridden
+if [[ -z "$HOST" ]]; then
+    HOST="$("$VENV_PY" -c "import config; print(config.WEB_HOST)")"
+fi
+if [[ -z "$PORT" ]]; then
+    PORT="$("$VENV_PY" -c "import config; print(config.WEB_PORT)")"
+fi
+
+# 6. Launch Web Dashboard
 if [[ "$HOST" == "0.0.0.0" ]]; then
     exec "$VENV_PY" octorecon.py web --network --port "$PORT" --no-reload
 else
